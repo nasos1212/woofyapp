@@ -183,6 +183,13 @@
       "when": 1795123201164,
       "tag": "0025_add_covered_pet_flags",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1795949555594,
+      "tag": "0026_bulk_email_queue",
+      "breakpoints": true
     }
   ]
 }

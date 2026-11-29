@@ -397,6 +397,74 @@ export type Database = {
           },
         ]
       }
+      bulk_email_campaigns: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          html: string
+          id: string
+          sender: string
+          status: string
+          subject: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          html: string
+          id?: string
+          sender: string
+          status?: string
+          subject: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          html?: string
+          id?: string
+          sender?: string
+          status?: string
+          subject?: string
+        }
+        Relationships: []
+      }
+      bulk_email_recipients: {
+        Row: {
+          campaign_id: string
+          created_at: string
+          email: string
+          error: string | null
+          id: string
+          sent_at: string | null
+          status: string
+        }
+        Insert: {
+          campaign_id: string
+          created_at?: string
+          email: string
+          error?: string | null
+          id?: string
+          sent_at?: string | null
+          status?: string
+        }
+        Update: {
+          campaign_id?: string
+          created_at?: string
+          email?: string
+          error?: string | null
+          id?: string
+          sent_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bulk_email_recipients_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "bulk_email_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       business_birthday_settings: {
         Row: {
           business_id: string

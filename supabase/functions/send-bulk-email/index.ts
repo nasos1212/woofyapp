@@ -22,6 +22,77 @@ interface BulkEmailRequest {
   fromAddress?: "hello" | "partners";
 }
 
+// Resend free plan allows 100 emails/day (resets 00:00 UTC). Bulk sends use at most
+// BULK_DAILY_LIMIT so welcome, verification and reset emails still go out.
+const BULK_DAILY_LIMIT = Number(Deno.env.get("BULK_EMAIL_DAILY_LIMIT") ?? "70");
+
+function json(data: unknown, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json", ...corsHeaders },
+  });
+}
+
+async function processQueue(supabase: any) {
+  const dayStart = new Date();
+  dayStart.setUTCHours(0, 0, 0, 0);
+  const { count: sentToday } = await supabase
+    .from("bulk_email_recipients")
+    .select("id", { count: "exact", head: true })
+    .gte("sent_at", dayStart.toISOString());
+  let budget = Math.max(0, BULK_DAILY_LIMIT - (sentToday ?? 0));
+  let sent = 0, failed = 0;
+
+  const campaigns = new Map<string, { sender: string; subject: string; html: string }>();
+  while (budget > 0) {
+    const { data: batch, error } = await supabase
+      .from("bulk_email_recipients")
+      .select("id, email, campaign_id")
+      .eq("status", "pending")
+      .order("created_at", { ascending: true })
+      .range(0, Math.min(budget, 100) - 1);
+    if (error) throw error;
+    if (!batch || batch.length === 0) break;
+
+    for (const r of batch) {
+      let c = campaigns.get(r.campaign_id);
+      if (!c) {
+        const { data } = await supabase.from("bulk_email_campaigns").select("sender, subject, html").eq("id", r.campaign_id).single();
+        c = data!;
+        campaigns.set(r.campaign_id, c!);
+      }
+      const { error: sendErr } = await resend.emails.send({ from: c!.sender, to: [r.email], subject: c!.subject, html: c!.html });
+      if (sendErr) {
+        const msg = String((sendErr as any).message ?? sendErr);
+        // Daily quota hit: leave it pending for tomorrow and stop.
+        if (/limit|quota|429/i.test(msg) || (sendErr as any).statusCode === 429) {
+          console.warn("Daily email limit reached, resuming tomorrow");
+          budget = 0;
+          break;
+        }
+        await supabase.from("bulk_email_recipients").update({ status: "failed", error: msg.slice(0, 500) }).eq("id", r.id);
+        failed++;
+      } else {
+        await supabase.from("bulk_email_recipients").update({ status: "sent", sent_at: new Date().toISOString() }).eq("id", r.id);
+        sent++;
+      }
+      budget--;
+      if (budget <= 0) break;
+    }
+  }
+
+  // Mark campaigns with nothing left pending as complete.
+  const { data: open } = await supabase.from("bulk_email_campaigns").select("id").eq("status", "sending");
+  for (const c of open ?? []) {
+    const { count } = await supabase.from("bulk_email_recipients").select("id", { count: "exact", head: true }).eq("campaign_id", c.id).eq("status", "pending");
+    if (!count) await supabase.from("bulk_email_campaigns").update({ status: "completed", completed_at: new Date().toISOString() }).eq("id", c.id);
+  }
+
+  const { count: remaining } = await supabase.from("bulk_email_recipients").select("id", { count: "exact", head: true }).eq("status", "pending");
+  console.log("Bulk queue run. Sent:", sent, "Failed:", failed, "Remaining:", remaining);
+  return { sent, failed, remaining: remaining ?? 0 };
+}
+
 const handler = async (req: Request): Promise<Response> => {
   console.log("send-bulk-email function called");
   
@@ -50,7 +121,13 @@ const handler = async (req: Request): Promise<Response> => {
       return allData;
     }
 
-    const { audience, specificEmails, subject, title, message, htmlBody, ctaText, ctaUrl, fromAddress }: BulkEmailRequest = await req.json();
+    const body = await req.json().catch(() => ({}));
+    if (body?.process === true || !body?.subject) {
+      // Daily run: continue any sends that stopped at yesterday's cap.
+      return json({ success: true, ...(await processQueue(supabase)) });
+    }
+
+    const { audience, specificEmails, subject, title, message, htmlBody, ctaText, ctaUrl, fromAddress }: BulkEmailRequest = body;
     const senderEmail = fromAddress === "partners" ? "Wooffy Partners <partners@wooffy.app>" : "Wooffy <hello@wooffy.app>";
     console.log("Sending bulk email to audience:", audience, "specificEmails:", specificEmails);
 
@@ -94,30 +171,14 @@ const handler = async (req: Request): Promise<Response> => {
       emails = [...new Set(data.map((m: any) => m.profiles?.email).filter(Boolean))];
     }
 
+    emails = [...new Set(emails.map((e) => e.trim().toLowerCase()).filter(Boolean))];
     console.log("Found", emails.length, "recipients");
 
     if (emails.length === 0) {
-      return new Response(JSON.stringify({ success: true, sent: 0, message: "No recipients found" }), {
-        status: 200,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      });
+      return json({ success: true, queued: 0, message: "No recipients found" });
     }
 
-    // Send emails in batches (Resend batch limit is 100)
-    const batchSize = 100;
-    let successCount = 0;
-    let errorCount = 0;
-
-    for (let i = 0; i < emails.length; i += batchSize) {
-      const batch = emails.slice(i, i + batchSize);
-      
-      for (const email of batch) {
-        try {
-          await resend.emails.send({
-            from: senderEmail,
-            to: [email],
-            subject: subject,
-            html: htmlBody || `<!DOCTYPE html>
+    const html = htmlBody || `<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
@@ -143,27 +204,23 @@ ${ctaText && ctaUrl ? `<div style="text-align: center; margin: 30px 0;">
 </div>
 </div>
 </body>
-</html>`,
-          });
-          successCount++;
-        } catch (e) {
-          console.error("Failed to send to:", email, e);
-          errorCount++;
-        }
-      }
+</html>`;
+
+    const { data: campaign, error: cErr } = await supabase
+      .from("bulk_email_campaigns")
+      .insert({ subject, sender: senderEmail, html })
+      .select("id")
+      .single();
+    if (cErr) throw cErr;
+
+    for (let i = 0; i < emails.length; i += 500) {
+      const rows = emails.slice(i, i + 500).map((email) => ({ campaign_id: campaign.id, email }));
+      const { error } = await supabase.from("bulk_email_recipients").insert(rows);
+      if (error) throw error;
     }
 
-    console.log("Bulk email completed. Success:", successCount, "Errors:", errorCount);
-
-    return new Response(JSON.stringify({ 
-      success: true, 
-      sent: successCount, 
-      failed: errorCount,
-      total: emails.length 
-    }), {
-      status: 200,
-      headers: { "Content-Type": "application/json", ...corsHeaders },
-    });
+    const result = await processQueue(supabase);
+    return json({ success: true, campaignId: campaign.id, queued: emails.length, ...result });
   } catch (error: any) {
     console.error("Error sending bulk email:", error);
     return new Response(

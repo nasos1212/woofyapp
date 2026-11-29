@@ -39,3 +39,4 @@
 
 - Edge functions authorize via supabase/functions/_shared/auth.ts; scheduled jobs send X-Internal-Secret (app_secrets.cron_secret) because public endpoints must never run privileged work unauthenticated.
 - Paid-plan, membership expiry and partner verification fields are locked by database triggers for non-admins, so only payments/admin code can grant them.
+- Bulk emails queue every recipient in bulk_email_recipients and send at most BULK_EMAIL_DAILY_LIMIT (default 70) per UTC day, resumed by the daily bulk-email-queue-daily cron, because Resend's free plan rejects (does not queue) sends over 100/day and transactional emails need headroom.
