@@ -664,7 +664,7 @@ const MemberDashboard = () => {
                           )}
                           <div className="flex-1 min-w-0">
                             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                              <h3 className="font-semibold text-wooffy-sky break-words min-w-0">
+                              <h3 className="font-display font-bold text-wooffy-sky break-words min-w-0">
                                 <Link to={`/member/pet/${pet.id}`} className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring">
                                   {pet.pet_name}
                                 </Link>
@@ -676,9 +676,9 @@ const MemberDashboard = () => {
                                   onClick={() => setCoveredDialogOpen(true)}
                                   aria-label={t("memberDashboard.pets.planBadgeLabel", { pet: pet.pet_name, plan: planName })}
                                   aria-haspopup="dialog"
-                                  className="relative z-10 h-7 max-w-full rounded-md border-wooffy-blue/40 bg-wooffy-blue/15 px-2 text-xs text-wooffy-sky hover:bg-wooffy-blue/25 hover:text-wooffy-sky"
+                                  className="relative z-10 h-6 max-w-full rounded-md border-wooffy-blue/40 bg-wooffy-blue/15 px-1.5 text-[11px] text-wooffy-sky hover:bg-wooffy-blue/25 hover:text-wooffy-sky"
                                 >
-                                  <BadgeCheck className="w-3.5 h-3.5" />
+                                  <BadgeCheck className="w-3 h-3" />
                                   {pet.is_covered ? planName : t("memberDashboard.pets.assignToPlan")}
                                 </Button>
                               )}
