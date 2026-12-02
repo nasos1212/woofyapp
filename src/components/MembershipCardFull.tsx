@@ -59,11 +59,11 @@ const MembershipCardFull = ({
         <div className="relative flex justify-between items-start mt-2 sm:mt-0">
           <div className="pl-2">
             <p className="text-wooffy-light/70 text-sm">{t("membershipCard.member")}</p>
-            <p className="font-display font-bold text-lg text-wooffy-sky">{memberName}</p>
+            <p className="font-display font-bold text-base text-wooffy-sky">{memberName}</p>
             <p className="text-wooffy-light/70 text-sm mt-2">
               {petNames && petNames.length > 1 ? t("membershipCard.furryFriends") : t("membershipCard.furryFriend")}
             </p>
-            <p className="font-display font-bold text-base text-wooffy-sky">{formatPetDisplay()}</p>
+            <p className="font-display font-bold text-sm text-wooffy-sky">{formatPetDisplay()}</p>
           </div>
           
           {/* QR Code */}

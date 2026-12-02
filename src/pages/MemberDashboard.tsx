@@ -664,7 +664,7 @@ const MemberDashboard = () => {
                           )}
                           <div className="flex-1 min-w-0">
                             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                              <h3 className="font-display font-bold text-wooffy-sky break-words min-w-0">
+                              <h3 className="font-display text-sm md:text-base font-bold text-wooffy-sky break-words min-w-0">
                                 <Link to={`/member/pet/${pet.id}`} className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring">
                                   {pet.pet_name}
                                 </Link>
