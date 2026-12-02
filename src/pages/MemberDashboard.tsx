@@ -683,7 +683,7 @@ const MemberDashboard = () => {
                                 </Button>
                               )}
                             </div>
-                            <p className="text-sm text-wooffy-light/70 truncate">
+                            <p className="mt-0.5 text-sm text-wooffy-light/70 truncate">
                               {pet.pet_breed || t("memberDashboard.pets.mixedBreed")}
                             </p>
                           </div>
