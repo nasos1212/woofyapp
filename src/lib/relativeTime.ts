@@ -6,5 +6,6 @@ export const getDateFnsLocale = () => (i18n.language?.startsWith("el") ? el : en
 
 export const formatRelative = (date: Date | string, addSuffix = true) => {
   const d = typeof date === "string" ? new Date(date) : date;
-  return formatDistanceToNow(d, { addSuffix, locale: getDateFnsLocale() });
+  const text = formatDistanceToNow(d, { addSuffix, locale: getDateFnsLocale() });
+  return text.replace("περίπου 1 μήνας πριν", "περίπου 1 μήνα πριν");
 };
