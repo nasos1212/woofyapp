@@ -1,5 +1,9 @@
 # Roadmap
 
+## December 2 urgent reminder bar
+- [x] Larger reminder bar and Show more/Hide button; dashboard presentation includes overdue, today and next-three-day reminders only, without changing delivery.
+- [x] Reminder filter and preview tests pass; signed-in English/Greek phone and desktop Hide/reopen checks pass with three urgent samples, no overflow and no record writes or alert dispatches. Preview build passes.
+
 ## December 2 important monitoring and security findings
 - [x] Daily email schedule already exists at 00:15 UTC with internal-secret authentication and a successful latest run; monitoring warning resolved as stale. Queue empty, no real emails sent.
 - [x] Ended subscriptions clear both coverage fields; checkout locks only apply to active paid memberships. Actual cancellation handler and lapsed checkout isolated tests pass; no real subscription canceled or payment submitted.

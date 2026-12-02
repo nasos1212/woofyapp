@@ -16,6 +16,7 @@
 - Use in-app links for shelter dashboard public-profile navigation so native shells do not open a separate unauthenticated browser.
 
 - Keep dashboard reminders in the shared AIProactiveAlerts presentation with local reversible collapse state, so membership views stay consistent without altering records or delivery.
+- Apply the dashboard-only urgency filter through dashboardReminders before counts and rendering, so samples and live reminders share visibility without changing stored records or notification schedules.
 
 - Keep reminder design samples in development-only local state with synthetic IDs guarded before mutations, so preview actions never save health records or dispatch alerts.
 

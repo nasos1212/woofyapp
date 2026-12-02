@@ -12,6 +12,7 @@ import { differenceInDays } from "date-fns";
 import { formatDate } from "@/lib/utils";
 import { toZonedTime } from "date-fns-tz";
 import { createReminderPreview } from "@/lib/reminderPreview";
+import { dashboardReminders } from "@/lib/dashboardReminders";
 
 interface ProactiveAlert {
   id: string;
@@ -322,27 +323,27 @@ export const AIProactiveAlerts = ({ previewPet }: { previewPet?: { id: string; p
     setAlerts([]);
   };
 
-  const hasUrgentItems = reminders.some(r => r.status === "overdue" || r.status === "today" || r.status === "urgent");
-  const overdueCount = reminders.filter(r => r.status === "overdue").length;
-  const todayCount = reminders.filter(r => r.status === "today").length;
+  const visibleReminders = dashboardReminders(reminders);
+  const overdueCount = visibleReminders.filter(r => r.status === "overdue").length;
+  const todayCount = visibleReminders.filter(r => r.status === "today").length;
 
   // If still loading or no reminders, show nothing
   if (isLoading) return null;
-  if (reminders.length === 0 && alerts.length === 0) return null;
+  if (visibleReminders.length === 0) return null;
 
   return (
-    <Card className="mb-6 overflow-hidden rounded-lg border-primary/20 bg-card shadow-none" aria-label={t("proactiveAlerts.title")}>
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-l-4 border-primary bg-primary/10 px-3 py-3">
-        <div className="flex min-w-0 flex-1 items-center gap-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Bell className="h-4 w-4" />
+    <Card className="mb-6 overflow-hidden rounded-lg border-primary/30 bg-card shadow-none" aria-label={t("proactiveAlerts.title")}>
+      <div className="flex flex-col gap-4 border-l-4 border-primary bg-primary/15 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <Bell className="h-6 w-6" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-foreground break-words">
-              {t("proactiveAlerts.title")} <span className="whitespace-nowrap text-primary">({reminders.length})</span>
+            <h3 className="text-lg font-bold text-foreground break-words">
+              {t("proactiveAlerts.title")} <span className="whitespace-nowrap text-primary">({visibleReminders.length})</span>
             </h3>
-            {hasUrgentItems && (overdueCount > 0 || todayCount > 0) && (
-              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs font-medium leading-5 text-destructive">
+            {(overdueCount > 0 || todayCount > 0) && (
+              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm font-medium leading-5 text-destructive">
                 {overdueCount > 0 && <span>{t("proactiveAlerts.overdue", { count: overdueCount })}</span>}
                 {todayCount > 0 && <span>{t("proactiveAlerts.today", { count: todayCount })}</span>}
               </div>
@@ -350,9 +351,9 @@ export const AIProactiveAlerts = ({ previewPet }: { previewPet?: { id: string; p
           </div>
         </div>
         <Button
-          variant="ghost"
-          size="sm"
-          className="ml-auto h-9 shrink-0 gap-1.5 px-2 text-xs text-primary hover:bg-primary/10 hover:text-primary"
+          variant="default"
+          size="lg"
+          className="h-12 w-full shrink-0 gap-2 rounded-lg px-5 text-sm font-bold sm:w-48"
           aria-expanded={!isCollapsed}
           aria-controls="dashboard-reminder-list"
           onClick={() => setIsCollapsed(current => !current)}
@@ -365,7 +366,7 @@ export const AIProactiveAlerts = ({ previewPet }: { previewPet?: { id: string; p
       {!isCollapsed && (
         <CardContent id="dashboard-reminder-list" className="border-t border-border p-0">
           <div className="divide-y divide-border">
-            {reminders.slice(0, 5).map((reminder) => (
+            {visibleReminders.slice(0, 5).map((reminder) => (
               <Button
                 key={`${reminder.type}-${reminder.id}`}
                 variant="ghost"
@@ -404,40 +405,17 @@ export const AIProactiveAlerts = ({ previewPet }: { previewPet?: { id: string; p
           </div>
 
           {/* View All Link */}
-          {reminders.length > 5 && (
+          {visibleReminders.length > 5 && (
             <Button
               variant="ghost"
               className="w-full text-sm text-primary hover:text-primary/80"
               onClick={() => navigate("/member/health-records")}
             >
-              {t("proactiveAlerts.viewAll", { count: reminders.length })}
+              {t("proactiveAlerts.viewAll", { count: visibleReminders.length })}
               <ChevronRight className="w-4 h-4 ml-1" />
             </Button>
           )}
 
-          {/* AI Alerts (offer suggestions, etc.) */}
-          {alerts.filter(a => a.alert_type === "offer_suggestion").length > 0 && (
-            <div className="border-t border-border px-4 py-3">
-              <p className="text-xs text-muted-foreground mb-2">{t("proactiveAlerts.suggestions")}</p>
-              {alerts.filter(a => a.alert_type === "offer_suggestion").map((alert) => (
-                <div
-                  key={alert.id}
-                  className="relative p-2 rounded-lg bg-muted/50 flex items-center gap-2"
-                >
-                  <Tag className="w-4 h-4 text-primary shrink-0" />
-                  <p className="text-sm flex-1">{alert.message}</p>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-6 w-6 p-0 shrink-0"
-                    onClick={() => dismissAlert(alert.id)}
-                  >
-                    <X className="w-3 h-3" />
-                  </Button>
-                </div>
-              ))}
-            </div>
-          )}
         </CardContent>
       )}
     </Card>
