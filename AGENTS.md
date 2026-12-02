@@ -1,5 +1,7 @@
 # Architecture Rules
 
+- Open the existing paid coverage chooser from pet-row plan badges, with separate profile links, so plan details and unused-slot assignment remain reachable without a header control or nested buttons.
+
 - Validate pre-payment pet selections server-side and carry them in plan-specific Stripe subscription metadata; payment webhooks apply chosen coverage only after paid access and preserve later dashboard swaps.
 - Clear both pet coverage fields when paid access ends and enforce checkout locks only for active paid memberships, so expired coverage cannot block a new purchase.
 - Gate assistant requests using protected active paid membership records before calling AI; derive answer professional badges in a database trigger, never from client flags.

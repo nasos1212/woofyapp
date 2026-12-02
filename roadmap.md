@@ -1,5 +1,9 @@
 # Roadmap
 
+## December 2 pet plan badges
+- [x] Replace the covered-pets header button with pet-name plan badges and enrich the existing popup with accurate account/pet benefits and prorated upgrade information in English and Greek.
+- [x] Existing Free account and real pet profile navigation checked. Read-only browser paid-plan simulations verified badge opening, lock dates and unused-slot access in English/Greek at phone/desktop widths, with writes blocked. Coverage regressions and preview build pass. A genuine paid account was unavailable; no account, coverage or notification records changed.
+
 ## December 2 urgent reminder bar
 - [x] Compact reminder bar with a light Show more/Hide button, blue text and border; dashboard presentation includes overdue, today and next-three-day reminders only, without changing delivery.
 - [x] Reminder filter and preview tests pass; signed-in English/Greek phone and desktop Hide/reopen checks pass with three urgent samples, no overflow and no record writes or alert dispatches. Preview build passes.

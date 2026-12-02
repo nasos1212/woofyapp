@@ -401,6 +401,9 @@ const MemberDashboard = () => {
   const COVER_LOCK_MONTHS = 12;
   const coveredSlots = membership?.max_pets ?? 0;
   const coveredCount = pets.filter((p) => p.is_covered).length;
+  const planKey = membership?.plan_type === "solo" ? "solo" : membership?.plan_type === "duo" ? "duo" : "pack";
+  const planName = t(`memberUpgrade.plans.${planKey}.name`);
+  const nextPlanName = t(`memberUpgrade.plans.${planKey === "solo" ? "duo" : "pack"}.name`);
 
   const coveredLockDate = (pet: Pet) => {
     if (!pet.covered_at) return null;
@@ -615,17 +618,6 @@ const MemberDashboard = () => {
                       {t("memberDashboard.pets.title")}
                     </h2>
                     <div className="flex items-center gap-2">
-                      {PAID_MEMBERSHIP_ENABLED && membership && membership.plan_type !== "free" && pets.length > 0 && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setCoveredDialogOpen(true)}
-                          className="gap-1 border-wooffy-blue/40 text-wooffy-sky hover:bg-wooffy-blue/10"
-                        >
-                          <BadgeCheck className="w-4 h-4" />
-                          {t("memberDashboard.pets.manageCovered")}
-                        </Button>
-                      )}
                       {membership && pets.length < 5 && (
                         <Button
                           size="sm"
@@ -649,21 +641,20 @@ const MemberDashboard = () => {
                       </p>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       {pets.map((pet) => (
-                        <button
+                        <div
                           key={pet.id}
-                          onClick={() => navigate(`/member/pet/${pet.id}`)}
-                          className="text-left rounded-xl border border-wooffy-blue/20 bg-wooffy-dark/60 hover:bg-wooffy-dark/80 hover:shadow-md hover:border-wooffy-blue/40 transition-all p-4 flex items-center gap-4"
+                          className="relative text-left rounded-lg border border-wooffy-blue/20 bg-wooffy-dark/60 hover:bg-wooffy-dark/80 hover:shadow-md hover:border-wooffy-blue/40 transition-all p-3 flex items-center gap-3"
                         >
                           {pet.photo_url ? (
                             <img
                               src={pet.photo_url}
                               alt={pet.pet_name}
-                              className="w-14 h-14 rounded-full object-cover border-2 border-wooffy-blue/30"
+                              className="w-12 h-12 shrink-0 rounded-full object-cover border-2 border-wooffy-blue/30"
                             />
                           ) : (
-                            <div className="w-14 h-14 rounded-full bg-wooffy-blue/10 flex items-center justify-center border-2 border-wooffy-blue/20">
+                            <div className="w-12 h-12 shrink-0 rounded-full bg-wooffy-blue/10 flex items-center justify-center border-2 border-wooffy-blue/20">
                               {pet.pet_type === 'cat' ? (
                                 <Cat className="w-6 h-6 text-wooffy-sky" />
                               ) : (
@@ -672,10 +663,24 @@ const MemberDashboard = () => {
                             </div>
                           )}
                           <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-1.5">
-                              <h3 className="font-semibold text-wooffy-sky truncate">{pet.pet_name}</h3>
-                              {pet.is_covered && (
-                                <BadgeCheck className="w-4 h-4 text-wooffy-sky shrink-0" aria-label={t("memberDashboard.pets.covered")} />
+                            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                              <h3 className="font-semibold text-wooffy-sky break-words min-w-0">
+                                <Link to={`/member/pet/${pet.id}`} className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring">
+                                  {pet.pet_name}
+                                </Link>
+                              </h3>
+                              {PAID_MEMBERSHIP_ENABLED && (pet.is_covered || coveredCount < coveredSlots) && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => setCoveredDialogOpen(true)}
+                                  aria-label={t("memberDashboard.pets.planBadgeLabel", { pet: pet.pet_name, plan: planName })}
+                                  aria-haspopup="dialog"
+                                  className="relative z-10 h-7 max-w-full rounded-md border-wooffy-blue/40 bg-wooffy-blue/15 px-2 text-xs text-wooffy-sky hover:bg-wooffy-blue/25 hover:text-wooffy-sky"
+                                >
+                                  <BadgeCheck className="w-3.5 h-3.5" />
+                                  {pet.is_covered ? planName : t("memberDashboard.pets.assignToPlan")}
+                                </Button>
                               )}
                             </div>
                             <p className="text-sm text-wooffy-light/70 truncate">
@@ -683,7 +688,7 @@ const MemberDashboard = () => {
                             </p>
                           </div>
                           <ArrowRight className="w-4 h-4 text-wooffy-light/50 shrink-0" />
-                        </button>
+                        </div>
                       ))}
                     </div>
                   )}
@@ -712,26 +717,34 @@ const MemberDashboard = () => {
               <Dialog open={coveredDialogOpen} onOpenChange={setCoveredDialogOpen}>
                 <DialogContent className="max-w-md">
                   <DialogHeader>
-                    <DialogTitle>{t("memberDashboard.pets.coveredDialogTitle")}</DialogTitle>
+                    <DialogTitle>{t("memberDashboard.pets.planDetailsTitle", { plan: planName })}</DialogTitle>
                   </DialogHeader>
-                  <p className="text-sm text-muted-foreground">
-                    {t("memberDashboard.pets.coveredDialogDesc", { count: coveredSlots })}
-                  </p>
+                  <div className="space-y-3">
+                    <p className="text-sm font-medium text-primary">{t("memberDashboard.pets.coverageSummary", { selected: coveredCount, count: coveredSlots })}</p>
+                    <p className="text-sm text-muted-foreground">{t("memberDashboard.pets.petBenefit")}</p>
+                    <div className="space-y-2 border-y border-border py-3">
+                      <p className="text-xs font-semibold text-foreground">{t("memberDashboard.pets.accountBenefitsTitle")}</p>
+                      <p className="flex items-center gap-2 text-sm text-muted-foreground"><Gift className="h-4 w-4 shrink-0 text-primary" />{t("memberDashboard.pets.discountBenefit")}</p>
+                      <p className="flex items-center gap-2 text-sm text-muted-foreground"><Bot className="h-4 w-4 shrink-0 text-primary" />{t("memberDashboard.pets.aiBenefit")}</p>
+                      <p className="flex items-center gap-2 text-sm text-muted-foreground"><Heart className="h-4 w-4 shrink-0 text-primary" />{t("memberDashboard.pets.shelterBenefit")}</p>
+                    </div>
+                  </div>
                   <div className="space-y-2 mt-2">
                     {pets.map((pet) => {
                       const locked = pet.is_covered && isCoverLocked(pet);
                       const lockDate = coveredLockDate(pet);
                       const full = !pet.is_covered && coveredCount >= coveredSlots;
                       return (
-                        <button
+                        <Button
+                          variant="outline"
                           key={pet.id}
                           onClick={() => toggleCovered(pet)}
                           disabled={locked || full || coveredSaving === pet.id}
-                          className={`w-full flex items-center gap-3 rounded-xl border p-3 text-left transition-colors ${
+                          className={`h-auto w-full justify-start flex items-center gap-3 rounded-lg border p-3 text-left whitespace-normal transition-colors ${
                             pet.is_covered
                               ? "border-primary/40 bg-primary/5"
                               : "border-border hover:border-primary/30"
-                          } ${(locked || full) ? "opacity-60 cursor-not-allowed" : ""}`}
+                          } ${(locked || full) ? "disabled:opacity-100 cursor-not-allowed" : ""}`}
                         >
                           {pet.photo_url ? (
                             <img src={pet.photo_url} alt={pet.pet_name} className="w-10 h-10 rounded-full object-cover" />
@@ -745,7 +758,7 @@ const MemberDashboard = () => {
                             {locked && lockDate && (
                               <p className="text-xs text-muted-foreground flex items-center gap-1">
                                 <Lock className="w-3 h-3" />
-                                {t("memberDashboard.pets.coveredLocked", { date: formatDate(lockDate) })}
+                                <span>{t("memberDashboard.pets.coveredLocked", { date: formatDate(lockDate) })}</span>
                               </p>
                             )}
                           </div>
@@ -754,13 +767,21 @@ const MemberDashboard = () => {
                           ) : (
                             <div className="w-5 h-5 rounded-full border-2 border-muted-foreground/30 shrink-0" />
                           )}
-                        </button>
+                        </Button>
                       );
                     })}
                   </div>
                   <p className="text-xs text-muted-foreground mt-2">
                     {t("memberDashboard.pets.coveredLockHint")}
                   </p>
+                  {planKey !== "pack" && (
+                    <div className="space-y-3 border-t border-border pt-3">
+                      <p className="text-sm text-muted-foreground">{t("memberDashboard.pets.upgradeDifference", { plan: nextPlanName })}</p>
+                      <Button asChild className="w-full">
+                        <Link to="/member/upgrade">{t("memberDashboard.pets.viewPlans")}<ArrowRight className="h-4 w-4" /></Link>
+                      </Button>
+                    </div>
+                  )}
                 </DialogContent>
               </Dialog>
 
