@@ -351,9 +351,9 @@ export const AIProactiveAlerts = ({ previewPet }: { previewPet?: { id: string; p
           </div>
         </div>
         <Button
-          variant="default"
+          variant="outline"
           size="sm"
-          className="h-9 shrink-0 gap-1.5 rounded-md bg-wooffy-dark px-2.5 text-xs font-semibold text-wooffy-light shadow-none hover:scale-100 hover:bg-wooffy-dark/90"
+          className="h-9 shrink-0 gap-1.5 rounded-md border-primary/30 bg-card px-2.5 text-xs font-semibold text-primary shadow-none hover:bg-primary/5 hover:text-primary"
           aria-expanded={!isCollapsed}
           aria-controls="dashboard-reminder-list"
           onClick={() => setIsCollapsed(current => !current)}
