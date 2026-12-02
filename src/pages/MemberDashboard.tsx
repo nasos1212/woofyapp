@@ -401,7 +401,7 @@ const MemberDashboard = () => {
   const COVER_LOCK_MONTHS = 12;
   const coveredSlots = membership?.max_pets ?? 0;
   const coveredCount = pets.filter((p) => p.is_covered).length;
-  const planKey = membership?.plan_type === "solo" ? "solo" : membership?.plan_type === "duo" ? "duo" : "pack";
+  const planKey = ["single", "solo"].includes(membership?.plan_type ?? "") ? "solo" : membership?.plan_type === "duo" ? "duo" : "pack";
   const planName = t(`memberUpgrade.plans.${planKey}.name`);
   const nextPlanName = t(`memberUpgrade.plans.${planKey === "solo" ? "duo" : "pack"}.name`);
 
