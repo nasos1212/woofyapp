@@ -60,7 +60,7 @@ const MemberJourneyCarousel = () => {
       } else {
         api.scrollTo(0);
       }
-    }, 4000);
+    }, 10000);
 
     return () => clearInterval(interval);
   }, [api]);
