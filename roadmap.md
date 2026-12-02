@@ -1,7 +1,7 @@
 # Roadmap
 
 ## December 2 urgent reminder bar
-- [x] Larger reminder bar and Show more/Hide button; dashboard presentation includes overdue, today and next-three-day reminders only, without changing delivery.
+- [x] Compact reminder bar with a solid dark-blue Show more/Hide button; dashboard presentation includes overdue, today and next-three-day reminders only, without changing delivery.
 - [x] Reminder filter and preview tests pass; signed-in English/Greek phone and desktop Hide/reopen checks pass with three urgent samples, no overflow and no record writes or alert dispatches. Preview build passes.
 
 ## December 2 important monitoring and security findings

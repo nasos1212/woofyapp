@@ -333,17 +333,17 @@ export const AIProactiveAlerts = ({ previewPet }: { previewPet?: { id: string; p
 
   return (
     <Card className="mb-6 overflow-hidden rounded-lg border-primary/30 bg-card shadow-none" aria-label={t("proactiveAlerts.title")}>
-      <div className="flex flex-col gap-4 border-l-4 border-primary bg-primary/15 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Bell className="h-6 w-6" />
+      <div className="flex items-center justify-between gap-2 border-l-4 border-primary bg-primary/10 px-3 py-3">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <Bell className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-lg font-bold text-foreground break-words">
+            <h3 className="text-sm font-semibold text-foreground break-words">
               {t("proactiveAlerts.title")} <span className="whitespace-nowrap text-primary">({visibleReminders.length})</span>
             </h3>
             {(overdueCount > 0 || todayCount > 0) && (
-              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm font-medium leading-5 text-destructive">
+              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs font-medium leading-5 text-destructive">
                 {overdueCount > 0 && <span>{t("proactiveAlerts.overdue", { count: overdueCount })}</span>}
                 {todayCount > 0 && <span>{t("proactiveAlerts.today", { count: todayCount })}</span>}
               </div>
@@ -352,8 +352,8 @@ export const AIProactiveAlerts = ({ previewPet }: { previewPet?: { id: string; p
         </div>
         <Button
           variant="default"
-          size="lg"
-          className="h-12 w-full shrink-0 gap-2 rounded-lg px-5 text-sm font-bold sm:w-48"
+          size="sm"
+          className="h-9 shrink-0 gap-1.5 rounded-md bg-wooffy-dark px-2.5 text-xs font-semibold text-wooffy-light shadow-none hover:scale-100 hover:bg-wooffy-dark/90"
           aria-expanded={!isCollapsed}
           aria-controls="dashboard-reminder-list"
           onClick={() => setIsCollapsed(current => !current)}
