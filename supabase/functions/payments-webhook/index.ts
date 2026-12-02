@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { type StripeEnv, verifyWebhook } from "../_shared/stripe.ts";
-import { resolveCoveredPetIds } from "../_shared/petCoverage.ts";
+import { clearPetCoverage, resolveCoveredPetIds } from "../_shared/petCoverage.ts";
 
 let _supabase: ReturnType<typeof createClient> | null = null;
 function getSupabase() {
@@ -66,7 +66,7 @@ async function syncMembership(
 
   if (error) {
     console.error("Failed to sync membership for user", userId, error);
-    return;
+    throw new Error("Membership sync failed");
   }
 
   await syncCoveredPets(userId, hasAccess ? mapping.max_pets : 0, metadata, priceId);
@@ -76,6 +76,10 @@ async function syncMembership(
 // Already-covered pets keep their slots; free slots go to the oldest pets.
 async function syncCoveredPets(userId: string, slots: number, metadata?: Record<string, string>, priceId?: string) {
   const supabase = getSupabase();
+  if (slots === 0) {
+    await clearPetCoverage(supabase, userId);
+    return;
+  }
   const { data: pets, error } = await supabase
     .from("pets")
     .select("id, is_covered, covered_at, created_at")
@@ -156,19 +160,22 @@ async function upsertSubscription(subscription: any, env: StripeEnv) {
 }
 
 async function handleSubscriptionDeleted(subscription: any, env: StripeEnv) {
-  await getSupabase()
+  const { error: subscriptionError } = await getSupabase()
     .from("subscriptions")
     .update({ status: "canceled", updated_at: new Date().toISOString() })
     .eq("stripe_subscription_id", subscription.id)
     .eq("environment", env);
+  if (subscriptionError) throw new Error("Subscription cancellation sync failed");
 
   const userId = subscription.metadata?.userId;
   if (userId) {
     // Revert to an active Free membership (never deactivate the account)
-    await getSupabase()
+    const { error: membershipError } = await getSupabase()
       .from("memberships")
       .update(FREE_MEMBERSHIP())
       .eq("user_id", userId);
+    if (membershipError) throw new Error("Membership cancellation sync failed");
+    await syncCoveredPets(userId, 0);
   }
 }
 

@@ -190,6 +190,20 @@
       "when": 1795949555594,
       "tag": "0026_bulk_email_queue",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796234924767,
+      "tag": "0027_scope_lost_pet_photo_visibility",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796235087967,
+      "tag": "0028_derive_answer_professional_badges",
+      "breakpoints": true
     }
   ]
 }

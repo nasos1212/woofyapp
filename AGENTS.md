@@ -1,6 +1,10 @@
 # Architecture Rules
 
 - Validate pre-payment pet selections server-side and carry them in plan-specific Stripe subscription metadata; payment webhooks apply chosen coverage only after paid access and preserve later dashboard swaps.
+- Clear both pet coverage fields when paid access ends and enforce checkout locks only for active paid memberships, so expired coverage cannot block a new purchase.
+- Gate assistant requests using protected active paid membership records before calling AI; derive answer professional badges in a database trigger, never from client flags.
+- Log only fixed operational messages in support, welcome and account-purge functions, so contact details and request bodies do not persist in diagnostics.
+- Scope lost-pet photo reads to the existing public alert view or owner/admin access, so non-public alerts cannot expose gallery records while public and reunited galleries remain usable.
 
 - Store dynamically saved blog cover and inline media as absolute HTTPS URLs on the production origin or public storage, because installed native clients cannot resolve website-relative hosted asset paths.
 

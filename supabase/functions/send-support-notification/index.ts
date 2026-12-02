@@ -43,7 +43,7 @@ const handler = async (req: Request): Promise<Response> => {
 
   try {
     const body: SupportNotificationRequest = await req.json();
-    console.log("Received support notification request:", body);
+    console.log("Received support notification request");
 
     // Check if this is an affiliate inquiry
     if (body.type === "affiliate_inquiry") {
@@ -91,7 +91,7 @@ const handler = async (req: Request): Promise<Response> => {
       .single();
 
     if (profileError) {
-      console.error("Error fetching profile:", profileError);
+      console.error("Unable to load support profile");
     }
 
     const userName = profile?.full_name || "Unknown User";
@@ -99,7 +99,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Handle admin reply to user
     if (isAdminReply && userEmail) {
-      console.log("Sending admin reply notification to user:", userEmail);
+      console.log("Sending admin reply notification");
       
       const emailResponse = await resend.emails.send({
         from: "Wooffy Support <hello@wooffy.app>",
@@ -152,7 +152,7 @@ If you have any further questions, simply reply to this email or respond through
 </html>`,
       });
 
-      console.log("Admin reply email sent to user:", emailResponse);
+      console.log("Admin reply email request completed");
 
       return new Response(
         JSON.stringify({ success: true, emailResponse, sentTo: "user" }),
@@ -229,7 +229,7 @@ body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
 </html>`,
     });
 
-    console.log("Email sent successfully:", emailResponse);
+    console.log("Support email request completed");
 
     return new Response(
       JSON.stringify({ success: true, emailResponse }),
@@ -240,7 +240,7 @@ body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
     );
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
-    console.error("Error in send-support-notification function:", errorMessage);
+    console.error("Support notification failed");
     return new Response(
       JSON.stringify({ error: errorMessage }),
       {
@@ -261,7 +261,7 @@ async function handleAffiliateInquiry(body: SupportNotificationRequest): Promise
 
   const audienceLabel = audienceLabels[audience] || audience;
 
-  console.log("Processing affiliate inquiry from:", fullName, email);
+  console.log("Processing affiliate inquiry");
 
   // Send email notification to support team
   const emailResponse = await resend.emails.send({
@@ -325,7 +325,7 @@ Reply directly to this email or contact ${fullName} at the details above to disc
 </html>`,
   });
 
-  console.log("Affiliate inquiry email sent successfully:", emailResponse);
+  console.log("Affiliate inquiry email request completed");
 
   return new Response(
     JSON.stringify({ success: true, emailResponse }),

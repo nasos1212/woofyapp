@@ -1,5 +1,12 @@
 # Roadmap
 
+## December 2 important monitoring and security findings
+- [x] Daily email schedule already exists at 00:15 UTC with internal-secret authentication and a successful latest run; monitoring warning resolved as stale. Queue empty, no real emails sent.
+- [x] Ended subscriptions clear both coverage fields; checkout locks only apply to active paid memberships. Actual cancellation handler and lapsed checkout isolated tests pass; no real subscription canceled or payment submitted.
+- [x] Photo reads follow the public alert view or owner/admin access. Guest Found and Reunited galleries verified with real photos; isolated access tests pass; scan no longer detects the error.
+- [x] Regression checks and build pass; corresponding monitoring findings resolved. Updated functions deployed.
+- [x] Wooffy AI checks active paid membership; real signed-in Free request rejected with 403. Professional badge trigger applied and isolated tests pass. Support, welcome and purge logs no longer include contact details or request bodies. Known-leaked password protection enabled and re-scan confirms.
+
 ## November 19 pre-payment pet choice
 - [x] Choose covered pets before checkout or plan-change payment, explain benefits in English and Greek, validate ownership and carry the choice in payment metadata for paid coverage.
 - [x] Verified signed-in phone and desktop selection and a real checkout session with the chosen pet, without submitting payment or changing accounts. Selection and webhook resolution tests pass; an actual paid transaction was not performed.

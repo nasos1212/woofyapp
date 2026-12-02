@@ -22,7 +22,7 @@ Deno.serve(async (req) => {
     const nowIso = new Date().toISOString();
     const { data: due, error } = await admin
       .from("profiles")
-      .select("user_id, email")
+      .select("user_id")
       .not("deletion_scheduled_for", "is", null)
       .lte("deletion_scheduled_for", nowIso);
 
@@ -35,11 +35,11 @@ Deno.serve(async (req) => {
         const { error: delErr } = await admin.auth.admin.deleteUser(row.user_id);
         if (delErr) throw delErr;
         results.push({ user_id: row.user_id, deleted: true });
-        console.log(`Purged account ${row.user_id} (${row.email})`);
+        console.log("Account purged successfully");
       } catch (e) {
         const msg = e instanceof Error ? e.message : "Unknown error";
         results.push({ user_id: row.user_id, deleted: false, error: msg });
-        console.error(`Failed to purge ${row.user_id}:`, msg);
+        console.error("Account purge failed");
       }
     }
 
@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
     );
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Unknown error";
-    console.error("purge-deleted-accounts error:", message);
+    console.error("Account cleanup failed");
     return new Response(JSON.stringify({ error: message }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },

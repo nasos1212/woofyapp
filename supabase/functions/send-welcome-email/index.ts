@@ -25,7 +25,7 @@ const handler = async (req: Request): Promise<Response> => {
 
   try {
     const { email, fullName, petNames }: WelcomeEmailRequest = await req.json();
-    console.log("Sending pet owner welcome email to:", email);
+    console.log("Sending pet owner welcome email");
 
     if (!email) {
       throw new Error("Email is required");
@@ -98,14 +98,14 @@ Questions? Reply to this email — we're always here to help!
       html: htmlContent,
     });
 
-    console.log("Pet owner welcome email sent successfully:", emailResponse);
+    console.log("Pet owner welcome email request completed");
 
     return new Response(JSON.stringify({ success: true, data: emailResponse }), {
       status: 200,
       headers: { "Content-Type": "application/json", ...corsHeaders },
     });
   } catch (error: any) {
-    console.error("Error sending welcome email:", error);
+    console.error("Welcome email failed");
     return new Response(
       JSON.stringify({ error: error.message }),
       { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }

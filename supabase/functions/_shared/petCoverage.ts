@@ -10,6 +10,17 @@ export interface CoveragePet {
   covered_at: string | null;
 }
 
+export function hasPaidCoverageAccess(membership: { plan_type: string; is_active: boolean; expires_at: string } | null, now = new Date()): boolean {
+  return !!membership && membership.plan_type !== "free" && membership.is_active && new Date(membership.expires_at) > now;
+}
+
+export async function clearPetCoverage(db: any, userId: string) {
+  const { error } = await db.from("pets")
+    .update({ is_covered: false, covered_at: null })
+    .eq("owner_user_id", userId);
+  if (error) throw new Error("Unable to clear ended pet coverage.");
+}
+
 export function validateCoverageSelection(pets: CoveragePet[], value: unknown, priceId: string, preserveLocked: boolean, now = new Date()): string[] {
   const slots = COVERAGE_SLOTS[priceId];
   if (!slots) throw new Error("Unknown plan");
@@ -29,7 +40,14 @@ export function validateCoverageSelection(pets: CoveragePet[], value: unknown, p
 export async function loadCoverageSelection(db: any, userId: string, value: unknown, priceId: string, preserveLocked: boolean) {
   const { data, error } = await db.from("pets").select("id, is_covered, covered_at").eq("owner_user_id", userId);
   if (error) throw new Error("Unable to load your pets. Please try again.");
-  return validateCoverageSelection(data ?? [], value, priceId, preserveLocked);
+  let enforceLocks = false;
+  if (preserveLocked) {
+    const { data: membership, error: membershipError } = await db.from("memberships")
+      .select("plan_type, is_active, expires_at").eq("user_id", userId).maybeSingle();
+    if (membershipError) throw new Error("Unable to load your membership. Please try again.");
+    enforceLocks = hasPaidCoverageAccess(membership);
+  }
+  return validateCoverageSelection(data ?? [], value, priceId, enforceLocks);
 }
 
 export function coverageMetadata(ids: string[], priceId: string) {

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { hasPaidCoverageAccess } from '../_shared/petCoverage.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -502,6 +503,23 @@ serve(async (req) => {
       JSON.stringify({ error: 'Invalid authentication token' }),
       { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
+  }
+
+  // Entitlement comes from the protected membership, never userContext.
+  const { data: membership, error: membershipError } = await supabaseClient
+    .from('memberships')
+    .select('plan_type, is_active, expires_at')
+    .eq('user_id', user.id)
+    .maybeSingle();
+  if (membershipError) {
+    return new Response(JSON.stringify({ error: 'Unable to verify membership. Please try again.' }), {
+      status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
+  if (!hasPaidCoverageAccess(membership)) {
+    return new Response(JSON.stringify({ error: 'An active paid membership is required for Wooffy AI.' }), {
+      status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
   }
 
   // Use authenticated user ID for rate limiting
