@@ -2356,7 +2356,7 @@
       "planBadgeLabel": "{{pet}}: {{plan}} plan and coverage details",
       "assignToPlan": "Add to plan",
       "planDetailsTitle": "{{plan}} plan details",
-      "coverageSummary": "Pets included: {{selected}} of {{count}}",
+      "coverageSummary": "Covered pets: {{selected}} of {{count}}",
       "petBenefit": "Pets included in your plan receive birthday offers from partner businesses.",
       "accountBenefitsTitle": "For your whole account",
       "discountBenefit": "Exclusive partner discounts across Cyprus",
