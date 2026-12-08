@@ -568,7 +568,7 @@ const MemberUpgrade = () => {
         <Dialog open={!!coveragePlan} onOpenChange={(open) => !open && setCoveragePlan(null)}>
           <DialogContent className="max-w-md max-h-[85vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>{t(coveragePlan && Math.min(COVERAGE_SLOTS[coveragePlan.priceId], petCount) === 1 ? "memberUpgrade.petChoice.titleOne" : "memberUpgrade.petChoice.title", { plan: coveragePlan?.name })}</DialogTitle>
+              <DialogTitle>{(() => { const slots = coveragePlan ? COVERAGE_SLOTS[coveragePlan.priceId] : 0; const key = slots === 1 && petCount > 0 ? "titleOne" : petCount > 0 && petCount <= slots ? "titleAuto" : "title"; return t(`memberUpgrade.petChoice.${key}`, { plan: coveragePlan?.name }); })()}</DialogTitle>
             </DialogHeader>
             <p className="text-sm text-muted-foreground leading-relaxed">{(() => { const slots = coveragePlan ? COVERAGE_SLOTS[coveragePlan.priceId] : 0; const key = slots === 1 ? "explanationOne" : petCount < slots ? (petCount === 1 ? "explanationFewerOne" : "explanationFewer") : petCount === slots ? (slots === 2 ? "explanationBoth" : "explanationAll") : "explanationMany"; return t(`memberUpgrade.petChoice.${key}`, { plan: coveragePlan?.name, slots, count: petCount }); })()}</p>
             {coveragePets.length === 0 ? (

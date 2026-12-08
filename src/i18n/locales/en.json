@@ -2593,6 +2593,7 @@
     "petChoice": {
       "title": "Choose pets for {{plan}}",
       "titleOne": "Choose a pet for {{plan}}",
+      "titleAuto": "Your pets in {{plan}}",
       "explanationOne": "Pick the pet you want in your plan. That pet will receive birthday gifts and offers from our partners. All your pet profiles stay exactly as they are.",
       "explanationMany": "Choose which {{slots}} pets you want in your plan. They will receive birthday gifts and offers from our partners, and all your pet profiles stay exactly as they are.",
       "count": "Pets in plan: {{selected}} of {{count}}",
