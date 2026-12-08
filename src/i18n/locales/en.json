@@ -2592,7 +2592,9 @@
     "coverageNote": "You have {{count}} pets. Choose which pets your plan covers before payment.",
     "petChoice": {
       "title": "Choose pets for {{plan}}",
-      "explanation": "Pick the pets you want in your plan. They will receive birthday gifts and offers from our partners. Partner discounts and Wooffy AI are yours to enjoy with every pet, and all your pet profiles stay just as they are.",
+      "titleOne": "Choose a pet for {{plan}}",
+      "explanationOne": "Pick the pet you want in your plan. That pet will receive birthday gifts and offers from our partners. All your pet profiles stay exactly as they are.",
+      "explanationMany": "Pick the pets you want in your plan. They will receive birthday gifts and offers from our partners. All your pet profiles stay exactly as they are.",
       "count": "Selected {{selected}} of {{count}}",
       "lockNote": "Each chosen pet stays covered for 12 months before you can swap it. Coverage starts only after successful payment, or at renewal for a scheduled plan change.",
       "alreadyCovered": "Already covered",
