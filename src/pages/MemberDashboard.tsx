@@ -771,9 +771,6 @@ const MemberDashboard = () => {
                       );
                     })}
                   </div>
-                  <p className="text-xs text-muted-foreground mt-2">
-                    {t("memberDashboard.pets.coveredLockHint")}
-                  </p>
                   {planKey !== "pack" && (
                     <div className="space-y-3 border-t border-border pt-3">
                       <p className="text-sm text-muted-foreground">{t("memberDashboard.pets.upgradeDifference", { plan: nextPlanName })}</p>

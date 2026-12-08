@@ -2368,7 +2368,6 @@
       "coveredDialogTitle": "Covered pets",
       "coveredDialogDesc": "Your plan covers {{count}} pet(s). Covered pets receive birthday offers from partner businesses.",
       "coveredLocked": "Locked until {{date}}",
-      "coveredLockHint": "A covered pet can be swapped 12 months after it was covered.",
       "coverFull": "Your plan already covers {{count}} pet(s). Remove one first or upgrade your plan.",
       "coverFailed": "Could not update covered pets. Please try again."
     },
