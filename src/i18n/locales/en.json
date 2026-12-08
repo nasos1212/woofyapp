@@ -2578,6 +2578,7 @@
       "renewsOn": "Renews automatically on {{date}}",
       "reactivate": "Reactivate membership",
       "reactivating": "Reactivating…",
+      "cancelInSettings": "To cancel your paid membership, go to Account settings.",
       "cancel": "Cancel membership"
     },
     "pending": {
@@ -3156,6 +3157,11 @@
     "profileTitle": "Profile",
     "profileDesc": "Your basic account details.",
     "emailLabel": "Email:",
+    "membershipCardTitle": "Cancel paid membership",
+    "membershipCardDesc": "Stop your paid plan from renewing. Your Wooffy account, pets and history stay safe.",
+    "membershipBullet1": "You keep every paid benefit until <strong>{{date}}</strong>.",
+    "membershipBullet2": "After that you become a Free member and your pets leave the plan.",
+    "membershipBullet3": "You can reactivate at any time before that date. No refund is issued for the current period.",
     "deleteCardTitle": "Delete account",
     "deleteCardDesc": "Permanently delete your Wooffy account and all associated data, including your pets, membership, redemption history, community posts and notifications.",
     "deleteBullet1": "Your account is kept for <strong>30 days</strong>. Sign back in any time within that window to restore it.",

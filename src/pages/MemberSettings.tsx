@@ -5,6 +5,7 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
 import { ArrowLeft, AlertTriangle, Loader2 } from "lucide-react";
 import Header from "@/components/Header";
+import MembershipCancelCard from "@/components/MembershipCancelCard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -179,6 +180,8 @@ const MemberSettings = () => {
             </div>
           </CardContent>
         </Card>
+
+        {isMember && !pendingDeletion && !loadingProfile && <MembershipCancelCard />}
 
         {isMember && !pendingDeletion && !loadingProfile && (
           <Card>

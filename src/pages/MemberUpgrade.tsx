@@ -425,7 +425,7 @@ const MemberUpgrade = () => {
                   )}
                 </div>
               )}
-              <div className="flex justify-center pt-1">
+              {subDetails?.cancel_at_period_end && (<div className="flex justify-center pt-1">
                 {subDetails?.cancel_at_period_end ? (
                   <Button
                     variant="hero"
@@ -435,16 +435,11 @@ const MemberUpgrade = () => {
                   >
                     {reactivateLoading ? t("memberUpgrade.active.reactivating") : t("memberUpgrade.active.reactivate")}
                   </Button>
-                ) : (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setCancelDialogOpen(true)}
-                  >
-                    {t("memberUpgrade.active.cancel")}
-                  </Button>
-                )}
-              </div>
+                ) : null}
+              </div>)}
+              {!subDetails?.cancel_at_period_end && (
+                <p className="text-center text-xs text-muted-foreground">{t("memberUpgrade.active.cancelInSettings")}</p>
+              )}
             </div>
           )}
 
