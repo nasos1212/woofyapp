@@ -404,25 +404,15 @@ const MemberUpgrade = () => {
                   {membership?.member_number}
                 </p>
               </div>
-              {subDetails?.current_period_end && (
+              {subDetails?.current_period_end && subDetails.cancel_at_period_end && (
                 <div className="text-center text-sm">
-                  {subDetails.cancel_at_period_end ? (
-                    <p className="text-amber-600 dark:text-amber-400">
-                      <Trans
-                        i18nKey="memberUpgrade.active.cancelsOn"
-                        values={{ date: formatDate(subDetails.current_period_end) }}
-                        components={{ 1: <strong /> }}
-                      />
-                    </p>
-                  ) : (
-                    <p className="text-muted-foreground">
-                      <Trans
-                        i18nKey="memberUpgrade.active.renewsOn"
-                        values={{ date: formatDate(subDetails.current_period_end) }}
-                        components={{ 1: <strong className="text-foreground" /> }}
-                      />
-                    </p>
-                  )}
+                  <p className="text-amber-600 dark:text-amber-400">
+                    <Trans
+                      i18nKey="memberUpgrade.active.cancelsOn"
+                      values={{ date: formatDate(subDetails.current_period_end) }}
+                      components={{ 1: <strong /> }}
+                    />
+                  </p>
                 </div>
               )}
               {subDetails?.cancel_at_period_end && (<div className="flex justify-center pt-1">

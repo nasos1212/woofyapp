@@ -2575,7 +2575,6 @@
     "active": {
       "label": "Active membership",
       "cancelsOn": "Cancels on {{date}}. You'll keep full access until then.",
-      "renewsOn": "Renews automatically on {{date}}",
       "reactivate": "Reactivate membership",
       "reactivating": "Reactivating…",
       "cancel": "Cancel membership"
