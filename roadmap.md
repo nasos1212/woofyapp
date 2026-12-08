@@ -1,5 +1,10 @@
 # Roadmap
 
+## December 8 business member preview
+- [x] Make phone, website, social and directions actions display-only in Preview as Member.
+- [x] Keep offer details openable without upgrade loops or redundant profile navigation, and exclude preview interactions from business analytics.
+- [x] Verified English/Greek phone layouts on an existing partner profile; preview contacts stayed inert, offer Close worked, normal member actions remained, and all test writes were blocked so no business or analytics records changed.
+
 ## December 2 pet plan badges
 - [x] Replace the covered-pets header button with pet-name plan badges and enrich the existing popup with accurate account/pet benefits and prorated upgrade information in English and Greek.
 - [x] Existing Free account and real pet profile navigation checked. Read-only browser paid-plan simulations verified badge opening, lock dates and unused-slot access in English/Greek at phone/desktop widths, with writes blocked. Coverage regressions and preview build pass. A genuine paid account was unavailable; no account, coverage or notification records changed.

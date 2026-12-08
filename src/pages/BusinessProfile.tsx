@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, type AnchorHTMLAttributes, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams, useNavigate, Link, Navigate, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
@@ -19,6 +19,23 @@ import OfferDetailDialog, { type OfferWithDetails } from "@/components/OfferDeta
 import Breadcrumbs from "@/components/Breadcrumbs";
 import DogLoader from "@/components/DogLoader";
 import { useAnalyticsTracking } from "@/hooks/useAnalyticsTracking";
+
+type PreviewSafeLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
+  preview: boolean;
+  children: ReactNode;
+};
+
+const PreviewSafeLink = ({ preview, children, ...props }: PreviewSafeLinkProps) => {
+  if (preview) {
+    return (
+      <span className={props.className} aria-disabled="true">
+        {children}
+      </span>
+    );
+  }
+
+  return <a {...props}>{children}</a>;
+};
 
 interface Business {
   id: string;
@@ -123,10 +140,10 @@ export default function BusinessProfile() {
 
   // Track business view when data is loaded
   useEffect(() => {
-    if (business && id && !isOwner) {
+    if (business && id && !isOwner && !isPreviewMode) {
       trackBusinessView(id, business.business_name);
     }
-  }, [business, id, isOwner, trackBusinessView]);
+  }, [business, id, isOwner, isPreviewMode, trackBusinessView]);
 
   useEffect(() => {
     if (!authLoading && user && id) {
@@ -470,19 +487,19 @@ export default function BusinessProfile() {
                 {/* Contact Info */}
                 <div className="flex flex-wrap gap-3">
                   {business.phone && (
-                    <a
+                    <PreviewSafeLink preview={isPreviewMode}
                       href={`tel:${business.phone}`}
                       onClick={() => trackContactClick(business.id, business.business_name, "phone")}
                       className="inline-flex items-center gap-2 px-3 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-sm font-medium"
                     >
                       <Phone className="w-4 h-4" />
                       {business.phone}
-                    </a>
+                    </PreviewSafeLink>
                   )}
                   {locations
                     .filter((loc) => loc.phone && loc.phone !== business.phone)
                     .map((loc) => (
-                      <a
+                      <PreviewSafeLink preview={isPreviewMode}
                         key={loc.id}
                         href={`tel:${loc.phone}`}
                         onClick={() => trackContactClick(business.id, business.business_name, "phone")}
@@ -490,11 +507,11 @@ export default function BusinessProfile() {
                       >
                         <Phone className="w-4 h-4" />
                         {loc.phone} <span className="text-primary-foreground/70 text-xs">({loc.city})</span>
-                      </a>
+                      </PreviewSafeLink>
                     ))}
                   
                   {business.website && (
-                    <a
+                    <PreviewSafeLink preview={isPreviewMode}
                       href={ensureHttps(business.website)}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -503,10 +520,10 @@ export default function BusinessProfile() {
                     >
                       <Globe className="w-4 h-4" />
                       {t("businessProfile.websiteBtn")}
-                    </a>
+                    </PreviewSafeLink>
                   )}
                   {business.instagram_url && (
-                    <a
+                    <PreviewSafeLink preview={isPreviewMode}
                       href={ensureHttps(business.instagram_url)}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -514,10 +531,10 @@ export default function BusinessProfile() {
                       className="inline-flex items-center justify-center w-10 h-10 bg-secondary rounded-lg hover:bg-secondary/80 transition-colors"
                     >
                       <InstagramIcon className="w-5 h-5" />
-                    </a>
+                    </PreviewSafeLink>
                   )}
                   {business.facebook_url && (
-                    <a
+                    <PreviewSafeLink preview={isPreviewMode}
                       href={ensureHttps(business.facebook_url)}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -525,10 +542,10 @@ export default function BusinessProfile() {
                       className="inline-flex items-center justify-center w-10 h-10 bg-secondary rounded-lg hover:bg-secondary/80 transition-colors"
                     >
                       <FacebookIcon className="w-5 h-5" />
-                    </a>
+                    </PreviewSafeLink>
                   )}
                   {business.tiktok_url && (
-                    <a
+                    <PreviewSafeLink preview={isPreviewMode}
                       href={ensureHttps(business.tiktok_url)}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -536,7 +553,7 @@ export default function BusinessProfile() {
                       className="inline-flex items-center justify-center w-10 h-10 bg-secondary rounded-lg hover:bg-secondary/80 transition-colors"
                     >
                       <TikTokIcon className="w-5 h-5" />
-                    </a>
+                    </PreviewSafeLink>
                   )}
                 </div>
 
@@ -577,18 +594,18 @@ export default function BusinessProfile() {
                       
                       <div className="flex flex-wrap gap-2 mt-3">
                         {location.phone && (
-                          <a
+                          <PreviewSafeLink preview={isPreviewMode}
                             href={`tel:${location.phone}`}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-sm font-medium"
                             onClick={() => trackContactClick(business.id, business.business_name, "phone")}
                           >
                             <Phone className="w-3.5 h-3.5" />
                             {location.phone}
-                          </a>
+                          </PreviewSafeLink>
                         )}
                         
                         {location.google_maps_url && (
-                          <a
+                          <PreviewSafeLink preview={isPreviewMode}
                             href={location.google_maps_url}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -597,7 +614,7 @@ export default function BusinessProfile() {
                           >
                             <MapPin className="w-3.5 h-3.5" />
                             {t("businessProfile.directions")}
-                          </a>
+                          </PreviewSafeLink>
                         )}
                       </div>
                     </div>
@@ -863,6 +880,8 @@ export default function BusinessProfile() {
         offer={selectedOffer}
         onClose={() => setSelectedOffer(null)}
         showRedemptionStatus={false}
+        readOnly={Boolean(isOwner) || isPreviewMode}
+        disableTracking={isPreviewMode}
       />
 
     </>

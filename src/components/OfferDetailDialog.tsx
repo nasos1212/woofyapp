@@ -50,22 +50,30 @@ interface OfferDetailDialogProps {
   offer: OfferWithDetails | null;
   onClose: () => void;
   showRedemptionStatus?: boolean;
+  readOnly?: boolean;
+  disableTracking?: boolean;
 }
 
 
-const OfferDetailDialog = ({ offer, onClose, showRedemptionStatus = true }: OfferDetailDialogProps) => {
+const OfferDetailDialog = ({
+  offer,
+  onClose,
+  showRedemptionStatus = true,
+  readOnly = false,
+  disableTracking = false,
+}: OfferDetailDialogProps) => {
   const { hasMembership, isPaidMember } = useMembership();
   const navigate = useNavigate();
   const { trackOfferClick } = useAnalyticsTracking();
   const { t, i18n } = useTranslation();
   const { label: getCategoryLabel } = useBusinessCategoryLabel();
   
-  // Track offer click when dialog opens
+  // Track genuine member offer clicks, never owner preview interactions.
   useEffect(() => {
-    if (offer) {
+    if (offer && !disableTracking) {
       trackOfferClick(offer.id, offer.title, offer.business.business_name);
     }
-  }, [offer?.id]);
+  }, [offer?.id, disableTracking, trackOfferClick]);
   
   if (!offer) return null;
 
@@ -170,14 +178,20 @@ const OfferDetailDialog = ({ offer, onClose, showRedemptionStatus = true }: Offe
               )}
             </div>
             <div className="flex-1 min-w-0">
-              <Link
-                to={`/business/${offer.business.id}?from=offers`}
-                className="font-semibold text-foreground hover:text-primary hover:underline transition-colors flex items-center gap-1 text-sm sm:text-base"
-                onClick={onClose}
-              >
-                <span className="truncate">{offer.business.business_name}</span>
-                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-              </Link>
+              {readOnly ? (
+                <div className="font-semibold text-foreground flex items-center gap-1 text-sm sm:text-base">
+                  <span className="truncate">{offer.business.business_name}</span>
+                </div>
+              ) : (
+                <Link
+                  to={`/business/${offer.business.id}?from=offers`}
+                  className="font-semibold text-foreground hover:text-primary hover:underline transition-colors flex items-center gap-1 text-sm sm:text-base"
+                  onClick={onClose}
+                >
+                  <span className="truncate">{offer.business.business_name}</span>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                </Link>
+              )}
               <p className="text-xs sm:text-sm text-muted-foreground flex items-center gap-1">
                 <MapPin className="w-3 h-3 shrink-0" />
                 <span className="truncate">{offer.business.city ? getCityDisplayName(offer.business.city, i18n.language) : t("offerDialog.locationTBD")}</span>
@@ -290,7 +304,7 @@ const OfferDetailDialog = ({ offer, onClose, showRedemptionStatus = true }: Offe
           )}
 
           {/* Upgrade CTA for Free Members — hidden while paid membership is not yet live */}
-          {PAID_MEMBERSHIP_ENABLED && !isPaidMember && (
+          {!readOnly && PAID_MEMBERSHIP_ENABLED && !isPaidMember && (
             <div className="bg-gradient-to-r from-primary/10 to-amber-100 rounded-xl p-3 sm:p-4 border border-primary/20">
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-9 h-9 sm:w-10 sm:h-10 bg-primary/20 rounded-xl flex items-center justify-center shrink-0">
@@ -319,16 +333,22 @@ const OfferDetailDialog = ({ offer, onClose, showRedemptionStatus = true }: Offe
 
         {/* Fixed Footer Button */}
         <div className="px-4 py-3 border-t border-border/50 bg-background shrink-0">
-          <Link
-            to={`/business/${offer.business.id}?from=offers`}
-            onClick={onClose}
-            className="block"
-          >
-            <Button className="w-full" variant={isPaidMember ? "default" : "outline"} size="sm">
-              <Building2 className="w-4 h-4 mr-2" />
-              {t("offerDialog.viewBusinessProfile")}
+          {readOnly ? (
+            <Button className="w-full" variant="outline" size="sm" onClick={onClose}>
+              {t("offerDialog.close")}
             </Button>
-          </Link>
+          ) : (
+            <Link
+              to={`/business/${offer.business.id}?from=offers`}
+              onClick={onClose}
+              className="block"
+            >
+              <Button className="w-full" variant={isPaidMember ? "default" : "outline"} size="sm">
+                <Building2 className="w-4 h-4 mr-2" />
+                {t("offerDialog.viewBusinessProfile")}
+              </Button>
+            </Link>
+          )}
         </div>
       </DialogContent>
     </Dialog>
