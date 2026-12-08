@@ -524,7 +524,7 @@ const MemberUpgrade = () => {
                           variant={plan.popular ? "hero" : "outline"}
                           className="w-full"
                           onClick={() => {
-                            setSelectedPetIds(isPaidMember ? coveragePets.filter(p => p.is_covered).slice(0, COVERAGE_SLOTS[plan.priceId]).map(p => p.id) : []);
+                            setSelectedPetIds(coveragePets.length <= COVERAGE_SLOTS[plan.priceId] ? coveragePets.map(p => p.id) : isPaidMember ? coveragePets.filter(p => p.is_covered).slice(0, COVERAGE_SLOTS[plan.priceId]).map(p => p.id) : []);
                             setCoveragePlan(plan);
                           }}
                           disabled={isCurrent || isPending || blocked || petsLoading}
@@ -570,7 +570,7 @@ const MemberUpgrade = () => {
             <DialogHeader>
               <DialogTitle>{t(coveragePlan && Math.min(COVERAGE_SLOTS[coveragePlan.priceId], petCount) === 1 ? "memberUpgrade.petChoice.titleOne" : "memberUpgrade.petChoice.title", { plan: coveragePlan?.name })}</DialogTitle>
             </DialogHeader>
-            <p className="text-sm text-muted-foreground leading-relaxed">{t(coveragePlan && Math.min(COVERAGE_SLOTS[coveragePlan.priceId], petCount) === 1 ? "memberUpgrade.petChoice.explanationOne" : "memberUpgrade.petChoice.explanationMany")}</p>
+            <p className="text-sm text-muted-foreground leading-relaxed">{(() => { const slots = coveragePlan ? COVERAGE_SLOTS[coveragePlan.priceId] : 0; const key = slots === 1 ? "explanationOne" : petCount < slots ? (petCount === 1 ? "explanationFewerOne" : "explanationFewer") : petCount === slots ? (slots === 2 ? "explanationBoth" : "explanationAll") : "explanationMany"; return t(`memberUpgrade.petChoice.${key}`, { plan: coveragePlan?.name, slots, count: petCount }); })()}</p>
             {coveragePets.length === 0 ? (
               <>
                 <p className="text-sm text-foreground">{t("memberUpgrade.petChoice.noPets")}</p>
@@ -578,7 +578,7 @@ const MemberUpgrade = () => {
               </>
             ) : (
               <>
-                <p className="text-sm font-medium">{t("memberUpgrade.petChoice.count", { selected: selectedPetIds.length, count: Math.min(coveragePlan ? COVERAGE_SLOTS[coveragePlan.priceId] : 0, petCount) })}</p>
+                <p className="text-sm font-medium">{t("memberUpgrade.petChoice.count", { selected: selectedPetIds.length, count: coveragePlan ? COVERAGE_SLOTS[coveragePlan.priceId] : 0 })}</p>
                 <div className="space-y-2">
                   {coveragePets.map(pet => {
                     const selected = selectedPetIds.includes(pet.id);

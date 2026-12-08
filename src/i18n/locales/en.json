@@ -2594,13 +2594,17 @@
       "title": "Choose pets for {{plan}}",
       "titleOne": "Choose a pet for {{plan}}",
       "explanationOne": "Pick the pet you want in your plan. That pet will receive birthday gifts and offers from our partners. All your pet profiles stay exactly as they are.",
-      "explanationMany": "Pick the pets you want in your plan. They will receive birthday gifts and offers from our partners. All your pet profiles stay exactly as they are.",
-      "count": "Selected {{selected}} of {{count}}",
+      "explanationMany": "Choose which {{slots}} pets you want in your plan. They will receive birthday gifts and offers from our partners, and all your pet profiles stay exactly as they are.",
+      "count": "Pets in plan: {{selected}} of {{count}}",
       "lockNote": "Each chosen pet stays covered for 12 months before you can swap it. Coverage starts only after successful payment, or at renewal for a scheduled plan change.",
       "alreadyCovered": "Already covered",
       "continue": "Continue",
       "noPets": "Add a pet first so you can choose who your plan covers.",
-      "loadError": "We could not load your pets. Please refresh and try again."
+      "loadError": "We could not load your pets. Please refresh and try again.",
+      "explanationFewerOne": "{{plan}} covers {{slots}} pets. Your pet is automatically included in your plan, and you can add your second pet anytime from your dashboard.",
+      "explanationFewer": "{{plan}} covers {{slots}} pets. Your pets are automatically included in your plan, and you can add more anytime from your dashboard.",
+      "explanationBoth": "{{plan}} covers both of your pets. Both are included in your plan to receive birthday gifts and offers from our partners.",
+      "explanationAll": "{{plan}} covers all {{slots}} of your pets. They are all included in your plan to receive birthday gifts and offers from our partners."
     },
     "cta": {
       "current": "Your current plan",
