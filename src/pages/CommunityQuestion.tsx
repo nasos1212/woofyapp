@@ -82,9 +82,9 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 const urgencyConfig = {
-  general: { icon: HelpCircle, color: 'bg-green-500', label: 'General', textColor: 'text-green-700' },
-  concerned: { icon: AlertTriangle, color: 'bg-yellow-500', label: 'Concerned', textColor: 'text-yellow-700' },
-  urgent: { icon: AlertCircle, color: 'bg-red-500', label: 'Urgent', textColor: 'text-red-700' }
+  general: { icon: HelpCircle, color: 'bg-green-500', labelKey: 'community.general', textColor: 'text-green-700' },
+  concerned: { icon: AlertTriangle, color: 'bg-yellow-500', labelKey: 'community.concerned', textColor: 'text-yellow-700' },
+  urgent: { icon: AlertCircle, color: 'bg-red-500', labelKey: 'community.urgent', textColor: 'text-red-700' }
 };
 
 const CommunityQuestion = () => {
@@ -519,7 +519,7 @@ const CommunityQuestion = () => {
                 <div className="flex items-center gap-2">
                   <Badge className={`${urgency.color} text-white`}>
                     <UrgencyIcon className="w-3 h-3 mr-1" />
-                    {urgency.label}
+                    {t(urgency.labelKey)}
                   </Badge>
                 </div>
               </div>
