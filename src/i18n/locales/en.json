@@ -2578,7 +2578,6 @@
       "renewsOn": "Renews automatically on {{date}}",
       "reactivate": "Reactivate membership",
       "reactivating": "Reactivating…",
-      "cancelInSettings": "To cancel your paid membership, go to Account settings.",
       "cancel": "Cancel membership"
     },
     "pending": {

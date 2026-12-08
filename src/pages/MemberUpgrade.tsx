@@ -437,9 +437,6 @@ const MemberUpgrade = () => {
                   </Button>
                 ) : null}
               </div>)}
-              {!subDetails?.cancel_at_period_end && (
-                <p className="text-center text-xs text-muted-foreground">{t("memberUpgrade.active.cancelInSettings")}</p>
-              )}
             </div>
           )}
 
