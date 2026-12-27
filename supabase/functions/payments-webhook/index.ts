@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { type StripeEnv, verifyWebhook } from "../_shared/stripe.ts";
+import { type StripeEnv, createStripeClient, verifyWebhook } from "../_shared/stripe.ts";
+import { applyNewestCard } from "../_shared/paymentMethod.ts";
 import { clearPetCoverage, resolveCoveredPetIds } from "../_shared/petCoverage.ts";
 
 let _supabase: ReturnType<typeof createClient> | null = null;
@@ -159,6 +160,14 @@ async function upsertSubscription(subscription: any, env: StripeEnv) {
   );
 }
 
+// A card added on the secure card page must also pay future renewals.
+async function handleCustomerUpdated(customer: any, env: StripeEnv) {
+  if (!customer.invoice_settings?.default_payment_method) return;
+  const stripe = createStripeClient(env);
+  const { data } = await stripe.subscriptions.list({ customer: customer.id, limit: 100 });
+  for (const subscription of data) await applyNewestCard(stripe, subscription);
+}
+
 async function handleSubscriptionDeleted(subscription: any, env: StripeEnv) {
   const { error: subscriptionError } = await getSupabase()
     .from("subscriptions")
@@ -190,6 +199,9 @@ async function handleWebhook(req: Request, env: StripeEnv) {
       break;
     case "customer.subscription.deleted":
       await handleSubscriptionDeleted(event.data.object, env);
+      break;
+    case "customer.updated":
+      await handleCustomerUpdated(event.data.object, env);
       break;
     default:
       console.log("Unhandled event:", event.type);

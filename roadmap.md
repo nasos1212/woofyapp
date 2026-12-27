@@ -1,5 +1,8 @@
 # Roadmap
 
+## December 27 change card
+- [ ] Let card-paying members change their card or use Apple Pay in Account settings and after a declined upgrade; charge the new card for upgrades and renewals.
+
 ## December 27 per-pet offers
 - [x] Restrict per-pet offer verification and redemption to pets included in the member's plan, with English/Greek business messaging.
 

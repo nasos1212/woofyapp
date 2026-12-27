@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { type StripeEnv, createStripeClient } from "../_shared/stripe.ts";
 import { loadCoverageSelection, coverageMetadata } from "../_shared/petCoverage.ts";
+import { applyNewestCard, isCardFailure } from "../_shared/paymentMethod.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -271,6 +272,9 @@ Deno.serve(async (req) => {
         }
       }
 
+      // Charge a card the member has just added, not the one from the first checkout.
+      await applyNewestCard(stripe, await stripe.subscriptions.retrieve(sub.stripe_subscription_id as string));
+
       const updated = await stripe.subscriptions.update(
         sub.stripe_subscription_id as string,
         {
@@ -351,6 +355,7 @@ Deno.serve(async (req) => {
     return new Response(
       JSON.stringify({
         error: e instanceof Error ? e.message : "Unknown error",
+        ...(isCardFailure(e) && { code: "card_failed" }),
       }),
       {
         status: 400,

@@ -3150,6 +3150,16 @@
     "confirmDeleteTitle": "Delete this post?",
     "confirmDeleteDesc": "This cannot be undone."
   },
+  "changeCard": {
+    "title": "Payment card",
+    "description": "Change the card that pays for your membership. You can add a new card, or use Apple Pay on your iPhone.",
+    "button": "Change card or use Apple Pay",
+    "openPage": "Open the secure card page",
+    "openError": "We could not open the card page. Please try again.",
+    "saved": "Your new card is saved.",
+    "savedUpgrade": "Your new card is saved. Choose your plan again to complete the upgrade.",
+    "declined": "Your bank did not approve the saved card, so you have not been charged. Add another card or use Apple Pay, then try again."
+  },
   "memberSettings": {
     "pageTitle": "Account Settings | Wooffy",
     "heading": "Account Settings",

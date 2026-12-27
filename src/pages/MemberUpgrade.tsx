@@ -9,11 +9,13 @@ import soloPawImg from "@/assets/plan-solo-paw.jpg";
 import duoImg from "@/assets/plan-dynamic-duo.jpg";
 import packImg from "@/assets/plan-pack-leader.jpg";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import ChangeCardButton from "@/components/ChangeCardButton";
 import Header from "@/components/Header";
 import DogLoader from "@/components/DogLoader";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import { useAuth } from "@/hooks/useAuth";
 import { useAccountType } from "@/hooks/useAccountType";
+import { useCardUpdatedNotice } from "@/hooks/useCardUpdatedNotice";
 import { useMembership } from "@/hooks/useMembership";
 import { useStripeCheckout } from "@/hooks/useStripeCheckout";
 import { Trans, useTranslation } from "react-i18next";
@@ -63,6 +65,14 @@ const getFunctionErrorMessage = async (
   return fallback;
 };
 
+const isCardFailure = async (error: { context?: Response } | null) => {
+  try {
+    return (await error?.context?.clone().json())?.code === "card_failed";
+  } catch {
+    return false;
+  }
+};
+
 const MemberUpgrade = () => {
   const { t, i18n } = useTranslation();
   const dateLocale = i18n.language?.startsWith("el") ? "el-GR" : "en-GB";
@@ -81,6 +91,7 @@ const MemberUpgrade = () => {
   const [previewAmountDue, setPreviewAmountDue] = useState<number | null>(null);
   const [previewCurrency, setPreviewCurrency] = useState<string | null>(null);
   const [confirmLoading, setConfirmLoading] = useState(false);
+  const [cardFailed, setCardFailed] = useState(false);
   const [subDetails, setSubDetails] = useState<{
     current_period_end: string | null;
     cancel_at_period_end: boolean;
@@ -91,6 +102,8 @@ const MemberUpgrade = () => {
   const [reactivateLoading, setReactivateLoading] = useState(false);
   const [pendingChange, setPendingChange] = useState<{ priceId: string | null; scheduledFor: number | null } | null>(null);
   const [cancelPendingLoading, setCancelPendingLoading] = useState(false);
+
+  useCardUpdatedNotice(t("changeCard.savedUpgrade"));
 
   const [petCount, setPetCount] = useState(0);
   const [coveragePets, setCoveragePets] = useState<Array<{ id: string; pet_name: string; photo_url: string | null; is_covered: boolean; covered_at: string | null }>>([]);
@@ -236,6 +249,7 @@ const MemberUpgrade = () => {
     if (isPaidMember && currentPriceId && currentPriceId !== priceId) {
       const plan = PLANS.find((p) => p.priceId === priceId) || null;
       setChangePlan(plan);
+      setCardFailed(false);
       setScheduledFor(null);
       setPreviewIsUpgrade(false);
       setPreviewAmountDue(null);
@@ -312,6 +326,7 @@ const MemberUpgrade = () => {
 
   const handleConfirmChange = async () => {
     if (!changePlan) return;
+    setCardFailed(false);
     setConfirmLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke("change-subscription-plan", {
@@ -323,6 +338,10 @@ const MemberUpgrade = () => {
         },
       });
       if (error || data?.error) {
+        if (await isCardFailure(error)) {
+          setCardFailed(true);
+          return;
+        }
         throw new Error(await getFunctionErrorMessage(error, data, "Failed to change plan"));
       }
       if (data?.upgraded) {
@@ -698,6 +717,12 @@ const MemberUpgrade = () => {
                         </div>
                       )}
                     </>
+                  )}
+                  {cardFailed && (
+                    <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 space-y-3">
+                      <p className="text-sm text-foreground">{t("changeCard.declined")}</p>
+                      <ChangeCardButton returnPath="/member/upgrade" className="w-full" />
+                    </div>
                   )}
                   <div className="flex flex-col-reverse sm:flex-row gap-2 justify-end pt-2">
                     <Button
