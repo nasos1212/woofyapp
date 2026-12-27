@@ -161,10 +161,11 @@ async function upsertSubscription(subscription: any, env: StripeEnv) {
 }
 
 // A card added on the secure card page must also pay future renewals.
-async function handleCustomerUpdated(customer: any, env: StripeEnv) {
-  if (!customer.invoice_settings?.default_payment_method) return;
+async function handleCardSaved(customer: string | { id: string } | null, env: StripeEnv) {
+  const customerId = typeof customer === "string" ? customer : customer?.id;
+  if (!customerId) return;
   const stripe = createStripeClient(env);
-  const { data } = await stripe.subscriptions.list({ customer: customer.id, limit: 100 });
+  const { data } = await stripe.subscriptions.list({ customer: customerId, limit: 100 });
   for (const subscription of data) await applyNewestCard(stripe, subscription);
 }
 
@@ -200,8 +201,14 @@ async function handleWebhook(req: Request, env: StripeEnv) {
     case "customer.subscription.deleted":
       await handleSubscriptionDeleted(event.data.object, env);
       break;
+    // Apple Pay saves a card without touching the customer, so this event is the only sign of it.
+    case "setup_intent.succeeded":
+      await handleCardSaved(event.data.object.customer, env);
+      break;
     case "customer.updated":
-      await handleCustomerUpdated(event.data.object, env);
+      if (event.data.object.invoice_settings?.default_payment_method) {
+        await handleCardSaved(event.data.object, env);
+      }
       break;
     default:
       console.log("Unhandled event:", event.type);

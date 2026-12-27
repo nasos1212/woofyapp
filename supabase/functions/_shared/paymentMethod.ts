@@ -40,23 +40,27 @@ export async function ensureCardUpdateConfiguration(stripe: any): Promise<string
 }
 
 /**
- * The portal saves a new card as the customer's default, but checkout pinned the
+ * Moves the subscription to the card the member added last. Checkout pins the
  * original card to the subscription, and Stripe charges the pinned one first.
- * Moves the subscription to the customer's card when that card was added later.
+ * The customer's default is not enough to go by: a card saved with Apple Pay is
+ * attached to the customer without becoming the default.
  */
 export async function applyNewestCard(stripe: any, subscription: any): Promise<boolean> {
   const customerId = typeof subscription.customer === "string" ? subscription.customer : subscription.customer?.id;
-  const customer = await stripe.customers.retrieve(customerId, {
-    expand: ["invoice_settings.default_payment_method"],
-  });
-  const newest = customer.invoice_settings?.default_payment_method;
-  const current = subscription.default_payment_method;
+  const [customer, cards] = await Promise.all([
+    stripe.customers.retrieve(customerId),
+    stripe.paymentMethods.list({ customer: customerId, type: "card", limit: 100 }),
+  ]);
+  const newest = cards.data.reduce((a: any, b: any) => (!a || b.created > a.created ? b : a), null);
+  // With no pinned card, Stripe charges the customer's default.
+  const current = subscription.default_payment_method ?? customer.invoice_settings?.default_payment_method;
   const currentId = typeof current === "string" ? current : current?.id;
-  // With no pinned card, Stripe already charges the customer's default.
-  if (!newest || !currentId || newest.id === currentId) return false;
+  if (!newest || newest.id === currentId) return false;
 
-  const pinned = await stripe.paymentMethods.retrieve(currentId);
-  if (newest.created <= pinned.created) return false;
+  if (currentId) {
+    const charged = await stripe.paymentMethods.retrieve(currentId);
+    if (newest.created <= charged.created) return false;
+  }
 
   // A scheduled plan change keeps its own copy of the card.
   const scheduleId = typeof subscription.schedule === "string" ? subscription.schedule : subscription.schedule?.id;

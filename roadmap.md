@@ -2,6 +2,7 @@
 
 ## December 27 change card
 - [x] Let card-paying members change their card or use Apple Pay in Account settings and after a declined upgrade; charge the new card for upgrades and renewals.
+- [x] Charge cards added with Apple Pay too, which Stripe saves without making them the default.
 
 ## December 27 per-pet offers
 - [x] Restrict per-pet offer verification and redemption to pets included in the member's plan, with English/Greek business messaging.
