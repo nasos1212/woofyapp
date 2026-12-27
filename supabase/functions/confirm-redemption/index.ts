@@ -1,6 +1,7 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { eligiblePetsForPerPetOffer } from "../_shared/offerEligibility.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -126,7 +127,7 @@ serve(async (req) => {
     // Fetch pets for this membership (include pet_type for validation)
     const { data: petsData } = await supabaseAdmin
       .from('pets')
-      .select('id, pet_name, pet_type')
+      .select('id, pet_name, pet_type, is_covered')
       .eq('membership_id', membershipId);
     
     const petNames = petsData && petsData.length > 0 
@@ -210,6 +211,18 @@ serve(async (req) => {
           JSON.stringify({ 
             error: `This offer is only valid for ${petTypeLabel}`, 
             code: 'PET_TYPE_MISMATCH' 
+          }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      // Enforce plan coverage again at redemption time, not only during verification.
+      const eligiblePets = eligiblePetsForPerPetOffer(petsData, offer.pet_type);
+      if (!eligiblePets.some(pet => pet.id === selectedPet.id)) {
+        return new Response(
+          JSON.stringify({
+            error: 'Selected pet is not included in this member\'s plan',
+            code: 'PET_NOT_IN_PLAN'
           }),
           { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );

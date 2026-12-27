@@ -1,6 +1,7 @@
 // Edge function to verify member status - Date format: dd/MM/yyyy v2
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { eligiblePetsForPerPetOffer } from "../_shared/offerEligibility.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -164,7 +165,7 @@ serve(async (req) => {
     // Fetch pets for this membership
     const { data: pets } = await supabaseAdmin
       .from('pets')
-      .select('id, pet_name, pet_type')
+      .select('id, pet_name, pet_type, is_covered')
       .eq('membership_id', membership.id);
     
     const petNames = pets && pets.length > 0 
@@ -289,23 +290,19 @@ serve(async (req) => {
     const frequencyDateFilter = getFrequencyDateFilter(redemptionFrequency);
     
     if (redemptionScope === 'per_pet') {
-      // Filter pets by offer's pet_type if specified
-      const eligiblePets = offer?.pet_type 
-        ? (pets || []).filter(pet => pet.pet_type === offer.pet_type)
-        : (pets || []);
+      // Per-pet offers apply only to pets included in the member's plan.
+      const eligiblePets = eligiblePetsForPerPetOffer(pets, offer?.pet_type);
 
-      // If no eligible pets for this offer type
       if (eligiblePets.length === 0) {
-        const petTypeLabel = offer?.pet_type === 'dog' ? 'dogs' : offer?.pet_type === 'cat' ? 'cats' : 'pets';
         return new Response(
           JSON.stringify({
-            status: 'already_redeemed',
+            status: 'no_eligible_pets',
             memberName: profile?.full_name || 'Member',
             petName: petNames,
             memberId: membership.member_number,
             expiryDate: formatDateStandard(new Date(membership.expires_at)),
             offerTitle: offer?.title,
-            message: `This offer is only for ${petTypeLabel}. You don't have any registered ${petTypeLabel}.`,
+            message: 'This offer is only available for pets included in the member\'s plan.',
           }),
           { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );

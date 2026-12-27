@@ -36,7 +36,7 @@ interface PendingBirthdayOffer {
 }
 
 interface ScanResult {
-  status: 'valid' | 'expired' | 'invalid' | 'already_redeemed' | 'rate_limited' | 'limit_reached';
+  status: 'valid' | 'expired' | 'invalid' | 'already_redeemed' | 'no_eligible_pets' | 'rate_limited' | 'limit_reached';
   memberName?: string;
   petName?: string;
   memberId?: string;
@@ -916,7 +916,7 @@ const BusinessDashboard = () => {
                   <div className={`rounded-xl p-6 ${
                     scanResult.status === 'valid' ? 'bg-green-50 border border-green-200' :
                     scanResult.status === 'expired' ? 'bg-amber-50 border border-amber-200' :
-                    scanResult.status === 'already_redeemed' ? 'bg-orange-50 border border-orange-200' :
+                    (scanResult.status === 'already_redeemed' || scanResult.status === 'no_eligible_pets') ? 'bg-orange-50 border border-orange-200' :
                     scanResult.status === 'limit_reached' ? 'bg-purple-50 border border-purple-200' :
                     'bg-red-50 border border-red-200'
                   }`}>
@@ -924,6 +924,7 @@ const BusinessDashboard = () => {
                       {scanResult.status === 'valid' && <CheckCircle2 className="w-8 h-8 text-green-500 flex-shrink-0" />}
                       {scanResult.status === 'expired' && <Clock className="w-8 h-8 text-amber-500 flex-shrink-0" />}
                       {scanResult.status === 'already_redeemed' && <AlertCircle className="w-8 h-8 text-orange-500 flex-shrink-0" />}
+                      {scanResult.status === 'no_eligible_pets' && <AlertCircle className="w-8 h-8 text-orange-500 flex-shrink-0" />}
                       {scanResult.status === 'limit_reached' && <AlertCircle className="w-8 h-8 text-purple-500 flex-shrink-0" />}
                       {scanResult.status === 'invalid' && <XCircle className="w-8 h-8 text-red-500 flex-shrink-0" />}
                       
@@ -931,13 +932,14 @@ const BusinessDashboard = () => {
                         <h3 className={`font-display font-semibold text-lg mb-2 ${
                           scanResult.status === 'valid' ? 'text-green-700' :
                           scanResult.status === 'expired' ? 'text-amber-700' :
-                          scanResult.status === 'already_redeemed' ? 'text-orange-700' :
+                          (scanResult.status === 'already_redeemed' || scanResult.status === 'no_eligible_pets') ? 'text-orange-700' :
                           scanResult.status === 'limit_reached' ? 'text-purple-700' :
                           'text-red-700'
                         }`}>
                           {scanResult.status === 'valid' && t("businessDashboard.result.valid")}
                           {scanResult.status === 'expired' && t("businessDashboard.result.expired")}
                           {scanResult.status === 'already_redeemed' && t("businessDashboard.result.alreadyRedeemed")}
+                          {scanResult.status === 'no_eligible_pets' && t("businessDashboard.result.noEligiblePets")}
                           {scanResult.status === 'limit_reached' && t("businessDashboard.result.limitReached")}
                           {scanResult.status === 'invalid' && t("businessDashboard.result.invalid")}
                         </h3>
@@ -1018,6 +1020,14 @@ const BusinessDashboard = () => {
                           <div className="mt-4 p-3 bg-orange-100 rounded-lg">
                             <p className="text-orange-800 text-sm">
                               {t("businessDashboard.result.alreadyRedeemedMsg", { title: scanResult.offerTitle })}
+                            </p>
+                          </div>
+                        )}
+
+                        {scanResult.status === 'no_eligible_pets' && (
+                          <div className="mt-4 p-3 bg-orange-100 rounded-lg">
+                            <p className="text-orange-800 text-sm">
+                              {t("businessDashboard.result.noEligiblePetsMsg")}
                             </p>
                           </div>
                         )}

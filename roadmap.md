@@ -1,5 +1,9 @@
 # Roadmap
 
+## December 27 payment method and per-pet offers
+- [ ] Add secure card management in Account settings and a card-change option after a failed upgrade payment.
+- [ ] Restrict per-pet offer verification and redemption to pets included in the member's plan, with English/Greek business messaging.
+
 ## December 8 business member preview
 - [x] Make phone, website, social and directions actions display-only in Preview as Member.
 - [x] Keep offer details openable without upgrade loops or redundant profile navigation, and exclude preview interactions from business analytics.

@@ -10,6 +10,7 @@ import duoImg from "@/assets/plan-dynamic-duo.jpg";
 import packImg from "@/assets/plan-pack-leader.jpg";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import Header from "@/components/Header";
+import ManagePaymentMethodButton from "@/components/ManagePaymentMethodButton";
 import DogLoader from "@/components/DogLoader";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import { useAuth } from "@/hooks/useAuth";
@@ -81,6 +82,8 @@ const MemberUpgrade = () => {
   const [previewAmountDue, setPreviewAmountDue] = useState<number | null>(null);
   const [previewCurrency, setPreviewCurrency] = useState<string | null>(null);
   const [confirmLoading, setConfirmLoading] = useState(false);
+  const [changeError, setChangeError] = useState<string | null>(null);
+  const [showPaymentRecovery, setShowPaymentRecovery] = useState(false);
   const [subDetails, setSubDetails] = useState<{
     current_period_end: string | null;
     cancel_at_period_end: boolean;
@@ -236,6 +239,8 @@ const MemberUpgrade = () => {
     if (isPaidMember && currentPriceId && currentPriceId !== priceId) {
       const plan = PLANS.find((p) => p.priceId === priceId) || null;
       setChangePlan(plan);
+      setChangeError(null);
+      setShowPaymentRecovery(false);
       setScheduledFor(null);
       setPreviewIsUpgrade(false);
       setPreviewAmountDue(null);
@@ -312,6 +317,8 @@ const MemberUpgrade = () => {
 
   const handleConfirmChange = async () => {
     if (!changePlan) return;
+    setChangeError(null);
+    setShowPaymentRecovery(false);
     setConfirmLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke("change-subscription-plan", {
@@ -343,10 +350,20 @@ const MemberUpgrade = () => {
       setPendingChange({ priceId: changePlan.priceId, scheduledFor: data?.scheduledFor ?? null });
       setChangePlan(null);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed to change plan");
+      const message = e instanceof Error ? e.message : "Failed to change plan";
+      setChangeError(message);
+      setShowPaymentRecovery(/card|payment|declin|authentication|incomplete|insufficient|invoice/i.test(message));
+      toast.error(message);
     } finally {
       setConfirmLoading(false);
     }
+  };
+
+  const closeChangeDialog = () => {
+    if (confirmLoading) return;
+    setChangePlan(null);
+    setChangeError(null);
+    setShowPaymentRecovery(false);
   };
 
 
@@ -645,12 +662,26 @@ const MemberUpgrade = () => {
           </DialogContent>
         </Dialog>
 
-        <Dialog open={!!changePlan} onOpenChange={(open) => !open && !confirmLoading && setChangePlan(null)}>
+        <Dialog open={!!changePlan} onOpenChange={(open) => !open && closeChangeDialog()}>
           <DialogContent className="max-w-md">
             <DialogHeader>
               <DialogTitle>{t("memberUpgrade.switchDialog.title", { plan: changePlan?.name ?? "" })}</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-2">
+              {changeError && !previewLoading && (
+                <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 space-y-3">
+                  <p className="text-sm text-destructive">{changeError}</p>
+                  {showPaymentRecovery && (
+                    <ManagePaymentMethodButton
+                      returnPath="/member/upgrade"
+                      label={t("memberUpgrade.switchDialog.changeCard")}
+                      readyLabel={t("memberSettings.openPaymentPage")}
+                      variant="outline"
+                      size="sm"
+                    />
+                  )}
+                </div>
+              )}
               {previewLoading ? (
                 <div className="py-6 flex justify-center"><DogLoader size="sm" /></div>
               ) : (
@@ -702,7 +733,7 @@ const MemberUpgrade = () => {
                   <div className="flex flex-col-reverse sm:flex-row gap-2 justify-end pt-2">
                     <Button
                       variant="outline"
-                      onClick={() => setChangePlan(null)}
+                      onClick={closeChangeDialog}
                       disabled={confirmLoading}
                     >
                       {t("memberUpgrade.switchDialog.cancel")}
