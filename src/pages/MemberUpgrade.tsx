@@ -43,6 +43,26 @@ const PLAN_TYPE_TO_PRICE_ID: Record<string, string> = {
   family: "wooffy_pack_yearly",
 };
 
+const getFunctionErrorMessage = async (
+  error: { message?: string; context?: Response } | null,
+  data: { error?: string } | null,
+  fallback: string,
+) => {
+  if (data?.error) return data.error;
+  if (error?.context && typeof error.context.json === "function") {
+    try {
+      const body = await error.context.clone().json();
+      if (typeof body?.error === "string" && body.error.trim()) return body.error;
+    } catch {
+      // Ignore non-JSON error bodies and fall back below.
+    }
+  }
+  if (error?.message && !/non-2xx status code/i.test(error.message)) {
+    return error.message;
+  }
+  return fallback;
+};
+
 const MemberUpgrade = () => {
   const { t, i18n } = useTranslation();
   const dateLocale = i18n.language?.startsWith("el") ? "el-GR" : "en-GB";
@@ -230,7 +250,9 @@ const MemberUpgrade = () => {
             environment: getStripeEnvironment(),
           },
         });
-        const errMsg = error?.message || data?.error;
+        const errMsg = error || data?.error
+          ? await getFunctionErrorMessage(error, data, "Failed to preview plan change")
+          : null;
         if (data?.noActiveSubscription || (errMsg && /no active subscription/i.test(errMsg))) {
           // User is marked as paid in our DB but has no Stripe subscription
           // (legacy / manually-set plan). Treat as a new subscriber.
@@ -245,8 +267,7 @@ const MemberUpgrade = () => {
           });
           return;
         }
-        if (error || !data) throw new Error(error?.message || "Failed to preview plan change");
-        if (data.error) throw new Error(data.error);
+        if (errMsg || !data) throw new Error(errMsg || "Failed to preview plan change");
 
         setScheduledFor(data.scheduledFor ?? null);
         setPreviewIsUpgrade(!!data.isUpgrade);
@@ -277,8 +298,9 @@ const MemberUpgrade = () => {
       const { data, error } = await supabase.functions.invoke("change-subscription-plan", {
         body: { mode: "cancel_pending", environment: getStripeEnvironment() },
       });
-      if (error) throw new Error(error.message);
-      if (data?.error) throw new Error(data.error);
+      if (error || data?.error) {
+        throw new Error(await getFunctionErrorMessage(error, data, "Failed to cancel scheduled change"));
+      }
       setPendingChange(null);
       toast.success("Scheduled plan change canceled. You'll stay on your current plan.");
     } catch (e) {
@@ -300,8 +322,9 @@ const MemberUpgrade = () => {
           environment: getStripeEnvironment(),
         },
       });
-      if (error) throw new Error(error.message);
-      if (data?.error) throw new Error(data.error);
+      if (error || data?.error) {
+        throw new Error(await getFunctionErrorMessage(error, data, "Failed to change plan"));
+      }
       if (data?.upgraded) {
         toast.success(`You've been upgraded to ${changePlan.name}. Enjoy!`);
         setChangePlan(null);
@@ -333,8 +356,9 @@ const MemberUpgrade = () => {
       const { data, error } = await supabase.functions.invoke("update-subscription-status", {
         body: { action: "cancel", environment: getStripeEnvironment() },
       });
-      if (error) throw new Error(error.message);
-      if (data?.error) throw new Error(data.error);
+      if (error || data?.error) {
+        throw new Error(await getFunctionErrorMessage(error, data, "Failed to cancel subscription"));
+      }
       toast.success("Your membership has been canceled. You'll keep access until your renewal date.");
       setSubDetails((s) => s ? { ...s, cancel_at_period_end: true } : s);
       setCancelDialogOpen(false);
@@ -351,8 +375,9 @@ const MemberUpgrade = () => {
       const { data, error } = await supabase.functions.invoke("update-subscription-status", {
         body: { action: "reactivate", environment: getStripeEnvironment() },
       });
-      if (error) throw new Error(error.message);
-      if (data?.error) throw new Error(data.error);
+      if (error || data?.error) {
+        throw new Error(await getFunctionErrorMessage(error, data, "Failed to reactivate subscription"));
+      }
       toast.success("Your membership has been reactivated.");
       setSubDetails((s) => s ? { ...s, cancel_at_period_end: false } : s);
     } catch (e) {
