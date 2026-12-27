@@ -2636,7 +2636,6 @@
       "payUpgrade": "Pay & upgrade now",
       "schedule": "Schedule change",
       "charging": "Charging…",
-      "changeCard": "Change card",
       "scheduling": "Scheduling…"
     },
     "cancelDialog": {
@@ -3166,11 +3165,6 @@
     "profileTitle": "Profile",
     "profileDesc": "Your basic account details.",
     "emailLabel": "Email:",
-    "paymentCardTitle": "Payment method",
-    "paymentCardDesc": "Update the card used for your paid membership. Wooffy does not see or store your card details.",
-    "managePaymentMethod": "Manage payment method",
-    "openPaymentPage": "Open secure payment page",
-    "paymentMethodError": "We could not open your payment settings. Please try again.",
     "membershipCardTitle": "Cancel paid membership",
     "membershipCardDesc": "Stop your paid plan from renewing. Your Wooffy account, pets and history stay safe.",
     "membershipBullet1": "You keep every paid benefit until <strong>{{date}}</strong>.",
